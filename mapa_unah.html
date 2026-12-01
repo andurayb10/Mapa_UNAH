@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transporte UNAH - Mi Bienestar</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+:root{--az:#003366;--do:#FFCC00;--bd:#dee2e6;--mut:#7f8c8d}
+html,body{height:100%;margin:0}
+body{font:15px/1.45 Lato,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#212529;background:#fff;overflow:hidden}
+#app{display:grid;grid-template-columns:250px 1fr;height:100%}
+aside{background:#f8f9fa;border-right:1px solid var(--bd);padding:16px;overflow:auto}
+aside h1{font-size:1.15rem;margin:0 0 14px;font-weight:700}
+aside label.t{display:block;font-weight:700;margin:0 0 4px}
+aside select{width:100%;padding:6px 8px;border:1px solid var(--bd);border-radius:4px;background:#fff;font:inherit}
+aside hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
+.o{display:block;margin:3px 0;cursor:pointer}.o input{margin-right:6px}
+.ht{font-size:.85rem;color:var(--mut)}
+main{display:grid;grid-template-rows:1fr 22%;min-height:0;min-width:0}
+.card{margin:10px;border:1px solid var(--bd);border-radius:4px;background:#fff;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.card h2{margin:0;background:var(--az);color:#fff;font-size:1rem;padding:8px 12px}
+#mw{flex:1;position:relative;min-height:0}#map{position:absolute;inset:0}
+#lg{position:absolute;left:10px;bottom:28px;background:#fff;border:1px solid var(--bd);border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.25);padding:6px 10px;font-size:.8rem;display:none;z-index:2}
+#lg i{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-2px;border:1px solid #0004}
+.maplibregl-popup-content{padding:0;border-radius:4px;overflow:hidden;font-family:inherit;min-width:200px}
+.maplibregl-popup-close-button{color:#fff;font-size:18px}
+.tpc .maplibregl-popup-content{padding:3px 8px;min-width:0;font-size:.8rem}
+.ph{background:var(--az);color:#fff;padding:5px;font-weight:700;text-align:center}
+.pb{padding:10px}.pg{background:var(--do);height:3px}
+.info{overflow:auto;padding:8px 15px;border-top:1px solid var(--bd);background:#fcfcfc}
+.cards{display:flex;flex-wrap:wrap;gap:10px}
+.mini,.wide{background:#fff;border:1px solid var(--bd);border-radius:4px;box-shadow:0 2px 4px rgba(0,0,0,.05)}
+.mini{flex:1 1 180px;border-top:4px solid var(--az);padding:10px}
+.wide{flex:1 0 100%;border-top:4px solid var(--do);padding:12px}
+.lab{font-size:.72rem;color:var(--mut);font-weight:700;text-transform:uppercase;margin-bottom:4px}
+.val{font-size:1.12rem;font-weight:800;color:var(--az)}
+.wide .lab{color:var(--az);border-bottom:2px solid var(--do)}.wide .lab span{font-weight:400;color:#666}
+.cl{max-height:130px;overflow:auto;column-count:4;column-gap:18px;padding:5px}
+.ci{font-size:.78rem;margin-bottom:3px;color:#444;break-inside:avoid}
+@media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:auto 1fr}aside{max-height:36%;border-right:0;border-bottom:1px solid var(--bd)}main{grid-template-rows:1fr 32%}.cl{column-count:2}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside>
+    <h1>Transporte UNAH - Mi Bienestar</h1>
+    <label class="t" for="ruta">Seleccionar Ruta:</label>
+    <select id="ruta"></select>
+    <hr>
+    <label class="o"><input type="checkbox" id="col" checked>Mostrar Barrios y Colonias</label>
+    <label class="o"><input type="checkbox" id="pa" checked>Mostrar paradas</label>
+    <hr>
+    <label class="t">Fondo de Mapa:</label>
+    <label class="o"><input type="radio" name="bm" value="positron" checked>OpenFreeMap Positron</label>
+    <label class="o"><input type="radio" name="bm" value="liberty">OpenFreeMap Liberty</label>
+    <label class="o"><input type="radio" name="bm" value="bright">OpenFreeMap Bright</label>
+    <hr>
+    <label class="t">Isócronas a pie:</label>
+    <label class="o"><input type="radio" name="iso" value="" checked>Ninguna</label>
+    <label class="o"><input type="radio" name="iso" value="15">15 minutos</label>
+    <label class="o"><input type="radio" name="iso" value="30">30 minutos</label>
+    <label class="o"><input type="radio" name="iso" value="60">60 minutos</label>
+    <label class="o"><input type="radio" name="iso" value="all">Todas (acumuladas)</label>
+    <hr>
+    <p class="ht">Visualización interactiva de las rutas de transporte universitario y su cobertura territorial.</p>
+  </aside>
+  <main>
+    <div class="card">
+      <h2>Mapa de Rutas - Sistema de Transporte Universitario</h2>
+      <div id="mw">
+        <div id="map"></div>
+        <div id="lg"></div>
+      </div>
+    </div>
+    <div class="info">
+      <div id="cards" class="cards"></div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+// Reemplaza este objeto D con tu dataset completo manteniendo { rutas: [...], base: [...] }
+const D = {
+  "rutas": [
+    {
+      "r": "01",
+      "n": "Plaza Loarque",
+      "km": 11.65,
+      "nc": 32,
+      "pct": 4.06,
+      "cols": "COL. RES. VICTOR F. ARDON, COL. FLORENCIA SUR, RESIDENCIAL PARIS, COL. KENNEDY, COL. BELLA ORIENTE, COL. HATO DE ENMEDIO, COL. CIUDAD JARDIN, COL. RES. EL TRAPICHE, COL. VILLANUEVA NORTE, COL. VILLA NUEVA SUR, RES. SAN JUAN, COL. RES. LOMAS DE JACALEAPA, COL. SUYAPITA, BO. JACALEAPA, COL. RES. ALTOS DEL TRAPICHE, COL. RES. LA HACIENDA, COL. FLORENCIA NORTE, UNAH (CIUDAD UNIVERSITARIA), CASERIO LA CAÑADA, COL. PROFESOR EUGENIO MATUTE CANIZALES, COL. 14 DE MARZO, ALDEA LA CAÑADA, COL. SATELITE, COL. LUIS CORDOVA O CAPRISA, COL. VISTA HERMOSA (LOARQUE), COL. FECESITLIH, SECTOR LOS OLIVOS, COL. RES. JESUS AGUILAR PAZ, RES. PALMA REAL, COL. GODOY, BO. SALIDA DEL SUR, COL. JARDINES DE LOARQUE",
+      "g": [[[-87.16831,14.08667],[-87.16841,14.08665],[-87.16861,14.0865],[-87.16837,14.08614],[-87.16806,14.0858],[-87.16942,14.08617],[-87.17062,14.08611],[-87.17055,14.08592],[-87.17055,14.08578],[-87.17065,14.0856],[-87.17096,14.08521],[-87.17099,14.08513],[-87.17099,14.08434],[-87.17115,14.08416],[-87.17199,14.08415],[-87.17246,14.08409],[-87.1739,14.08399],[-87.17528,14.08383],[-87.17597,14.08387],[-87.1772,14.08386],[-87.17744,14.08382],[-87.17781,14.08388],[-87.17786,14.08384],[-87.17783,14.08378],[-87.17771,14.08373],[-87.17719,14.08367],[-87.17665,14.08366],[-87.17547,14.0837],[-87.17241,14.08393],[-87.17152,14.08393],[-87.17084,14.08386],[-87.17009,14.08374],[-87.16967,14.08365],[-87.1696,14.0836],[-87.16954,14.0835],[-87.16944,14.08313],[-87.16931,14.08292],[-87.16919,14.08278],[-87.16852,14.08228],[-87.16826,14.08202],[-87.16803,14.08162],[-87.16795,14.08131],[-87.1679,14.08031],[-87.16784,14.08007],[-87.16778,14.07998],[-87.16768,14.07984],[-87.16753,14.07972],[-87.16734,14.07962],[-87.16718,14.07955],[-87.16666,14.07947],[-87.16638,14.07922],[-87.16629,14.07902],[-87.16624,14.07867],[-87.16626,14.07855],[-87.16663,14.0779],[-87.16664,14.07774],[-87.16679,14.07731],[-87.16684,14.07695],[-87.16682,14.0766],[-87.16591,14.07269],[-87.16586,14.07227],[-87.16589,14.07185],[-87.16599,14.07141],[-87.16609,14.07119],[-87.1664,14.07078],[-87.16932,14.06819],[-87.16978,14.06773],[-87.17014,14.06727],[-87.17135,14.06538],[-87.17182,14.06469],[-87.17357,14.06181],[-87.17433,14.06085],[-87.17521,14.06009],[-87.17995,14.05654],[-87.18042,14.05613],[-87.18078,14.05574],[-87.18114,14.05524],[-87.18163,14.05443],[-87.18186,14.05385],[-87.18202,14.05311],[-87.1821,14.05256],[-87.1821,14.05177],[-87.182,14.04984],[-87.18203,14.04941],[-87.18211,14.04898],[-87.1824,14.04824],[-87.18262,14.04787],[-87.18286,14.04757],[-87.18315,14.04727],[-87.18358,14.04691],[-87.18467,14.04626],[-87.18607,14.04566],[-87.18666,14.04547],[-87.18733,14.0454],[-87.18783,14.04539],[-87.1883,14.04548],[-87.18874,14.04562],[-87.18921,14.04584],[-87.18968,14.04613],[-87.19194,14.04806],[-87.19214,14.04822],[-87.19276,14.04852],[-87.19345,14.0487],[-87.19416,14.04875],[-87.19471,14.04871],[-87.19688,14.04832],[-87.1975,14.04829],[-87.19805,14.04835],[-87.1986,14.04851],[-87.19913,14.04873],[-87.19965,14.04905],[-87.2022,14.05086],[-87.20252,14.05104],[-87.20336,14.05133],[-87.20419,14.05138],[-87.20542,14.05122],[-87.21023,14.0504],[-87.2107,14.05029],[-87.21131,14.05003],[-87.21182,14.04969],[-87.21231,14.04925],[-87.21317,14.04842],[-87.21348,14.04819],[-87.21357,14.04817],[-87.21371,14.04825],[-87.21372,14.04843],[-87.2136,14.04892],[-87.21357,14.04899],[-87.2135,14.04904],[-87.21342,14.04905],[-87.21333,14.04903],[-87.21315,14.04886],[-87.21294,14.04843],[-87.21284,14.04822],[-87.21258,14.04739],[-87.21194,14.04572],[-87.21195,14.04564],[-87.21186,14.04559],[-87.21171,14.04574],[-87.21133,14.04589],[-87.21164,14.04674],[-87.21204,14.0466]]]
+    }
+  ],
+  "base": []
+};
+
+const BASEMAPS = {
+  positron: "https://tiles.openfreemap.org/styles/positron",
+  liberty: "https://tiles.openfreemap.org/styles/liberty",
+  bright: "https://tiles.openfreemap.org/styles/bright"
+};
+
+const ISO_COLORS = {
+  "15": "#2ecc71",
+  "30": "#f39c12",
+  "60": "#e74c3c"
+};
+
+const selRuta = document.getElementById("ruta");
+const chkCol = document.getElementById("col");
+const chkPa = document.getElementById("pa");
+const lgEl = document.getElementById("lg");
+const cardsEl = document.getElementById("cards");
+
+selRuta.innerHTML = `<option value="ALL">Todas las rutas (${D.rutas.length})</option>` +
+  D.rutas.map(x => `<option value="${x.r}">Ruta ${x.r} - ${x.n}</option>`).join("");
+
+function getSelectedBasemap() {
+  return document.querySelector('input[name="bm"]:checked')?.value || "positron";
+}
+
+function getSelectedIso() {
+  return document.querySelector('input[name="iso"]:checked')?.value || "";
+}
+
+function buildRoutesGeoJSON(filterCode) {
+  const list = filterCode === "ALL" ? D.rutas : D.rutas.filter(x => x.r === filterCode);
+  return {
+    type: "FeatureCollection",
+    features: list.map(x => ({
+      type: "Feature",
+      properties: { r: x.r, n: x.n, km: x.km, nc: x.nc, pct: x.pct },
+      geometry: { type: "MultiLineString", coordinates: x.g }
+    }))
+  };
+}
+
+function buildBaseGeoJSON() {
+  return {
+    type: "FeatureCollection",
+    features: D.base.map(b => ({
+      type: "Feature",
+      properties: { n: b.n },
+      geometry: { type: "MultiPolygon", coordinates: b.g }
+    }))
+  };
+}
+
+function buildStopsGeoJSON(filterCode) {
+  const list = filterCode === "ALL" ? D.rutas : D.rutas.filter(x => x.r === filterCode);
+  const pts = [];
+  for (const r of list) {
+    for (const line of r.g) {
+      line.forEach((coord, idx) => {
+        if (idx === 0 || idx === line.length - 1 || idx % 20 === 0) {
+          pts.push({
+            type: "Feature",
+            properties: {
+              r: r.r,
+              n: r.n,
+              label: idx === 0 ? `Inicio Ruta ${r.r}` : idx === line.length - 1 ? `Fin Ruta ${r.r}` : `Punto de control (${r.r})`
+            },
+            geometry: { type: "Point", coordinates: coord }
+          });
+        }
+      });
+    }
+  }
+  return { type: "FeatureCollection", features: pts };
+}
+
+function renderCards(filterCode) {
+  if (filterCode === "ALL") {
+    const totalKm = D.rutas.reduce((acc, x) => acc + (Number(x.km) || 0), 0);
+    const totalCols = D.base.length;
+    cardsEl.innerHTML = `
+      <div class="mini"><div class="lab">Rutas activas</div><div class="val">${D.rutas.length}</div></div>
+      <div class="mini"><div class="lab">Longitud total</div><div class="val">${totalKm.toFixed(2)} km</div></div>
+      <div class="mini"><div class="lab">Polígonos base cargados</div><div class="val">${totalCols}</div></div>
+      <div class="wide">
+        <div class="lab">Cobertura territorial <span>(Selecciona una ruta para ver el detalle de barrios y colonias)</span></div>
+        <div class="cl">${D.base.map(b => `<div class="ci">${b.n}</div>`).join("")}</div>
+      </div>`;
+    return;
+  }
+
+  const r = D.rutas.find(x => x.r === filterCode);
+  if (!r) return;
+  const colsList = (r.cols || "").split(",").map(s => s.trim()).filter(Boolean);
+
+  cardsEl.innerHTML = `
+    <div class="mini"><div class="lab">Ruta</div><div class="val">${r.r} - ${r.n}</div></div>
+    <div class="mini"><div class="lab">Distancia</div><div class="val">${r.km} km</div></div>
+    <div class="mini"><div class="lab">Colonias / Barrios</div><div class="val">${r.nc} (${r.pct}%)</div></div>
+    <div class="wide">
+      <div class="lab">Barrios y colonias reportados <span>(${colsList.length} listados)</span></div>
+      <div class="cl">${colsList.map(c => `<div class="ci">${c}</div>`).join("")}</div>
+    </div>`;
+}
+
+function updateLegend() {
+  const iso = getSelectedIso();
+  const items = [];
+  items.push(`<div><i style="background:#003366"></i>Ruta UNAH</div>`);
+  if (chkCol.checked) items.push(`<div><i style="background:rgba(255,204,0,.35);border-color:#003366"></i>Barrios / Colonias</div>`);
+  if (chkPa.checked) items.push(`<div><i style="background:#FFCC00;border-radius:50%"></i>Paradas / Puntos</div>`);
+  if (iso === "all") {
+    for (const [k, col] of Object.entries(ISO_COLORS)) {
+      items.push(`<div><i style="background:${col};opacity:.5"></i>Isócrona ${k} min</div>`);
+    }
+  } else if (ISO_COLORS[iso]) {
+    items.push(`<div><i style="background:${ISO_COLORS[iso]};opacity:.5"></i>Isócrona ${iso} min</div>`);
+  }
+  lgEl.innerHTML = items.join("");
+  lgEl.style.display = items.length ? "block" : "none";
+}
+
+function fitToCurrentRoute() {
+  const code = selRuta.value;
+  const list = code === "ALL" ? D.rutas : D.rutas.filter(x => x.r === code);
+  const bounds = new maplibregl.LngLatBounds();
+  for (const r of list) {
+    for (const line of r.g) {
+      for (const c of line) bounds.extend(c);
+    }
+  }
+  if (!bounds.isEmpty()) {
+    map.fitBounds(bounds, { padding: 36, maxZoom: 15 });
+  }
+}
+
+const map = new maplibregl.Map({
+  container: "map",
+  style: BASEMAPS[getSelectedBasemap()],
+  center: [-87.19, 14.08],
+  zoom: 12
+});
+map.addControl(new maplibregl.NavigationControl(), "top-right");
+
+function addDataLayers() {
+  if (!map.getSource("base")) {
+    map.addSource("base", { type: "geojson", data: buildBaseGeoJSON() });
+  }
+  if (!map.getLayer("base-fill")) {
+    map.addLayer({
+      id: "base-fill",
+      type: "fill",
+      source: "base",
+      paint: { "fill-color": "#FFCC00", "fill-opacity": 0.22 }
+    });
+  }
+  if (!map.getLayer("base-line")) {
+    map.addLayer({
+      id: "base-line",
+      type: "line",
+      source: "base",
+      paint: { "line-color": "#003366", "line-width": 1.2 }
+    });
+  }
+
+  if (!map.getSource("rutas")) {
+    map.addSource("rutas", { type: "geojson", data: buildRoutesGeoJSON(selRuta.value) });
+  }
+  if (!map.getLayer("rutas-line")) {
+    map.addLayer({
+      id: "rutas-line",
+      type: "line",
+      source: "rutas",
+      paint: { "line-color": "#003366", "line-width": 4 }
+    });
+  }
+
+  if (!map.getSource("paradas")) {
+    map.addSource("paradas", { type: "geojson", data: buildStopsGeoJSON(selRuta.value) });
+  }
+  if (!map.getLayer("paradas-circle")) {
+    map.addLayer({
+      id: "paradas-circle",
+      type: "circle",
+      source: "paradas",
+      paint: {
+        "circle-radius": 5,
+        "circle-color": "#FFCC00",
+        "circle-stroke-color": "#003366",
+        "circle-stroke-width": 1.5
+      }
+    });
+  }
+
+  applyVisibility();
+}
+
+function applyVisibility() {
+  const visCol = chkCol.checked ? "visible" : "none";
+  const visPa = chkPa.checked ? "visible" : "none";
+  if (map.getLayer("base-fill")) map.setLayoutProperty("base-fill", "visibility", visCol);
+  if (map.getLayer("base-line")) map.setLayoutProperty("base-line", "visibility", visCol);
+  if (map.getLayer("paradas-circle")) map.setLayoutProperty("paradas-circle", "visibility", visPa);
+  updateLegend();
+}
+
+function refreshData() {
+  const code = selRuta.value;
+  if (map.getSource("rutas")) map.getSource("rutas").setData(buildRoutesGeoJSON(code));
+  if (map.getSource("paradas")) map.getSource("paradas").setData(buildStopsGeoJSON(code));
+  renderCards(code);
+  fitToCurrentRoute();
+  updateLegend();
+}
+
+map.on("load", () => {
+  addDataLayers();
+  renderCards(selRuta.value);
+  fitToCurrentRoute();
+
+  map.on("click", "rutas-line", (e) => {
+    const p = e.features?.[0]?.properties;
+    if (!p) return;
+    new maplibregl.Popup()
+      .setLngLat(e.lngLat)
+      .setHTML(`<div class="ph">Ruta ${p.r} - ${p.n}</div><div class="pg"></div><div class="pb">Distancia: <b>${p.km} km</b><br>Colonias: <b>${p.nc}</b> (${p.pct}%)</div>`)
+      .addTo(map);
+  });
+
+  map.on("click", "base-fill", (e) => {
+    const p = e.features?.[0]?.properties;
+    if (!p) return;
+    new maplibregl.Popup({ className: "tpc" })
+      .setLngLat(e.lngLat)
+      .setHTML(`<b>${p.n}</b>`)
+      .addTo(map);
+  });
+});
+
+selRuta.addEventListener("change", refreshData);
+chkCol.addEventListener("change", applyVisibility);
+chkPa.addEventListener("change", applyVisibility);
+document.querySelectorAll('input[name="iso"]').forEach(el => el.addEventListener("change", updateLegend));
+document.querySelectorAll('input[name="bm"]').forEach(el => {
+  el.addEventListener("change", () => {
+    map.setStyle(BASEMAPS[getSelectedBasemap()]);
+    map.once("style.load", addDataLayers);
+  });
+});
+</script>
+</body>
+</html>
