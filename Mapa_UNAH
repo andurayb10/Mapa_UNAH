@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Transporte Universitario (PUM) | UNAH - Geoportal y Movilidad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --unah-blue: #0f2c59;
+      --unah-blue-mid: #1d4ed8;
+      --unah-gold: #eab308;
+      --unah-gold-dark: #ca8a04;
+      --bg-light: #f8fafc;
+      --surface: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background: var(--bg-light);
+      line-height: 1.6;
+    }
+
+    /* NAVBAR */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(15, 44, 89, 0.97);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      border-bottom: 3px solid var(--unah-gold);
+    }
+    .nav-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: #fff;
+    }
+    .brand-badge {
+      background: var(--unah-gold);
+      color: var(--unah-blue);
+      font-weight: 800;
+      padding: 0.35rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+    }
+    .brand-title { font-weight: 700; font-size: 1.05rem; line-height: 1.2; }
+    .brand-sub { font-size: 0.75rem; color: #cbd5e1; display: block; font-weight: 400; }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 1.35rem;
+      align-items: center;
+    }
+    nav a {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--unah-gold); }
+    .nav-cta {
+      background: var(--unah-gold);
+      color: var(--unah-blue) !important;
+      padding: 0.45rem 0.95rem;
+      border-radius: 8px;
+      font-weight: 700 !important;
+    }
+    .nav-cta:hover { background: #facc15; }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, #091d3e 0%, #0f2c59 55%, #1e3a8a 100%);
+      color: #fff;
+      padding: 3.5rem 1.25rem 4rem;
+    }
+    .hero-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+    .pill {
+      display: inline-block;
+      background: rgba(234, 179, 8, 0.16);
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      color: #fde047;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .hero h1 {
+      font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+    .hero p {
+      color: #cbd5e1;
+      font-size: 1.02rem;
+      margin-bottom: 1.65rem;
+      max-width: 620px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.35rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s, background 0.2s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--unah-gold); color: var(--unah-blue); }
+    .btn-primary:hover { background: #facc15; }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+    .btn-outline:hover { background: rgba(255, 255, 255, 0.18); }
+
+    .req-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+    .req-card h3 {
+      color: var(--unah-gold);
+      font-size: 1.05rem;
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .req-list { list-style: none; display: grid; gap: 0.7rem; font-size: 0.92rem; color: #e2e8f0; }
+    .req-list li {
+      background: rgba(15, 23, 42, 0.35);
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      border-left: 3px solid var(--unah-gold);
+    }
+
+    /* KPI STRIP */
+    .kpi-section {
+      max-width: 1240px;
+      margin: -2.2rem auto 0;
+      padding: 0 1.25rem;
+      position: relative;
+      z-index: 10;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.35rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--unah-blue);
+    }
+    .kpi-card.gold { border-top-color: var(--unah-gold); }
+    .kpi-num { font-size: 1.85rem; font-weight: 800; color: var(--unah-blue); line-height: 1.1; }
+    .kpi-label { font-size: 0.85rem; font-weight: 600; color: var(--text-main); margin-top: 0.35rem; }
+    .kpi-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.15rem; }
+
+    /* SECTIONS GENERAL */
+    section.block {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 3.5rem 1.25rem 1rem;
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .section-head h2 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--unah-blue);
+    }
+    .section-head p {
+      color: var(--text-muted);
+      max-width: 680px;
+      font-size: 0.96rem;
+    }
+
+    /* VISOR EMBED */
+    .visor-wrapper {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .visor-toolbar {
+      background: #f1f5f9;
+      padding: 0.75rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+    .visor-tips { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .visor-tips span strong { color: var(--unah-blue); }
+    .visor-frame {
+      width: 100%;
+      height: 680px;
+      border: none;
+      display: block;
+    }
+
+    /* METODOLOGIA & PROYECTO */
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      box-shadow: var(--shadow);
+    }
+    .info-card .step-tag {
+      display: inline-block;
+      background: #eff6ff;
+      color: var(--unah-blue-mid);
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      margin-bottom: 0.6rem;
+    }
+    .info-card h3 { font-size: 1.05rem; margin-bottom: 0.5rem; color: var(--unah-blue); }
+    .info-card p { font-size: 0.9rem; color: var(--text-muted); }
+
+    /* TABLA DE RUTAS */
+    .table-box {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .table-controls {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .table-controls input {
+      padding: 0.55rem 0.9rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      width: 280px;
+      max-width: 100%;
+    }
+    .table-scroll { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+    thead { background: var(--unah-blue); color: #fff; }
+    th, td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); }
+    tbody tr:hover { background: #f8fafc; }
+    .badge-ruta {
+      background: #e0e7ff;
+      color: #1e3a8a;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+
+    /* ENCUESTA Y REPORTE */
+    .survey-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .survey-info {
+      background: linear-gradient(160deg, #0f2c59 0%, #1e3a8a 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      box-shadow: var(--shadow);
+    }
+    .survey-info h3 { font-size: 1.25rem; margin-bottom: 0.75rem; color: var(--unah-gold); }
+    .survey-info p { font-size: 0.93rem; color: #e2e8f0; margin-bottom: 1rem; }
+    .survey-info ul { padding-left: 1.2rem; font-size: 0.9rem; color: #cbd5e1; display: grid; gap: 0.5rem; margin-bottom: 1.25rem; }
+
+    .survey-form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      box-shadow: var(--shadow);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 0.35rem; color: var(--text-main); }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 0.62rem 0.85rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    .form-group textarea { resize: vertical; min-height: 85px; }
+    .alert-success {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #166534;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    /* FOOTER */
+    footer {
+      margin-top: 4rem;
+      background: #091d3e;
+      color: #cbd5e1;
+      padding: 2.5rem 1.25rem;
+      font-size: 0.88rem;
+    }
+    .footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1.5rem;
+      align-items: center;
+    }
+    footer strong { color: #fff; }
+    footer a { color: var(--unah-gold); text-decoration: none; }
+
+    @media (max-width: 960px) {
+      .hero-inner, .survey-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .cards-3 { grid-template-columns: 1fr; }
+      .visor-frame { height: 540px; }
+    }
+    @media (max-width: 600px) {
+      nav ul { display: none; }
+      .kpi-grid, .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVEGACIÓN -->
+  <header>
+    <div class="nav-container">
+      <a href="#inicio" class="brand">
+        <span class="brand-badge">UNAH · PUM</span>
+        <div>
+          <span class="brand-title">Transporte Universitario Gratuito</span>
+          <span class="brand-sub">Geoportal de Rutas y Movilidad · Distrito Central</span>
+        </div>
+      </a>
+      <nav>
+        <ul>
+          <li><a href="#visor">Visor Interactivo</a></li>
+          <li><a href="#proyecto">Proyecto y Metodología</a></li>
+          <li><a href="#rutas">15 Rutas</a></li>
+          <li><a href="#encuesta" class="nav-cta">Encuesta Estudiantil</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero" id="inicio">
+    <div class="hero-inner">
+      <div>
+        <span class="pill">Programa Institucional «Mi Bienestar» · UNAH</span>
+        <h1>Conocé las rutas, paradas y cobertura del transporte gratuito hacia Ciudad Universitaria</h1>
+        <p>
+          Plataforma abierta de información geográfica desarrollada con OpenStreetMap y análisis espacial en R para ayudar a la comunidad estudiantil de Tegucigalpa y Comayagüela a planificar sus traslados de forma segura y gratuita.
+        </p>
+        <div class="hero-actions">
+          <a href="#visor" class="btn btn-primary">🗺️ Explorar Mapa Interactivo</a>
+          <a href="#encuesta" class="btn btn-outline">📝 Participar en la Encuesta</a>
+        </div>
+      </div>
+
+      <div class="req-card">
+        <h3>🚌 Requisitos y Lineamientos de Abordaje</h3>
+        <ul class="req-list">
+          <li><strong>Documentación obligatoria:</strong> Presentar tu <em>Carné Estudiantil</em> vigente y tu <em>Forma 03</em> al abordar la unidad.</li>
+          <li><strong>Capacidad por autobús:</strong> Máximo <strong>28 pasajeros sentados</strong> por recorrido (flota de 26 unidades tipo Coaster). No se permite viajar de pie.</li>
+          <li><strong>Recomendación:</strong> Llegar a tu parada tentativa con 10 a 15 minutos de anticipación respecto al horario oficial.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- INDICADORES CLAVE -->
+  <div class="kpi-section">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-num">15 Rutas</div>
+        <div class="kpi-label">204.83 km de red activa</div>
+        <div class="kpi-sub">Conectando Tegucigalpa y Comayagüela</div>
+      </div>
+      <div class="kpi-card gold">
+        <div class="kpi-num">250 Colonias</div>
+        <div class="kpi-label">31.61% del Distrito Central</div>
+        <div class="kpi-sub">De 791 barrios y colonias oficiales</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-num">~20,000</div>
+        <div class="kpi-label">Estudiantes beneficiados</div>
+        <div class="kpi-sub">43.4% de cobertura (Matrícula: 46,093)</div>
+      </div>
+      <div class="kpi-card gold">
+        <div class="kpi-num">15 · 30 · 60m</div>
+        <div class="kpi-label">Isócronas peatonales</div>
+        <div class="kpi-sub">Modelado real de caminata con OSRM</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECCIÓN VISOR INTERACTIVO -->
+  <section class="block" id="visor">
+    <div class="section-head">
+      <div>
+        <h2>Visor Cartográfico Interactivo</h2>
+        <p>Filtrá tu ruta, activá o desactivá la capa de barrios y colonias atendidas, revisá las paradas tentativas y medí el tiempo de caminata hasta el punto de abordaje.</p>
+      </div>
+      <a href="https://andurayb10.github.io/Mapa_UNAH/" target="_blank" rel="noopener" class="btn btn-primary">
+        ↗ Abrir visor en pantalla completa
+      </a>
+    </div>
+
+    <div class="visor-wrapper">
+      <div class="visor-toolbar">
+        <div class="visor-tips">
+          <span><strong>1.</strong> Elegí tu ruta en el panel izquierdo</span>
+          <span><strong>2.</strong> Encendé <em>Barrios</em> o <em>Colonias tocadas</em> por separado</span>
+          <span><strong>3.</strong> Activá las <em>Isócronas a pie</em> (15, 30 o 60 min)</span>
+        </div>
+        <span>Fuente: OpenStreetMap · MapLibre GL JS</span>
+      </div>
+      <iframe
+        class="visor-frame"
+        src="https://andurayb10.github.io/Mapa_UNAH/"
+        title="Visor Interactivo de Rutas Transporte Universitario UNAH"
+        loading="lazy">
+      </iframe>
+    </div>
+  </section>
+
+  <!-- SECCIÓN PROYECTO Y METODOLOGÍA -->
+  <section class="block" id="proyecto">
+    <div class="section-head">
+      <div>
+        <h2>Sobre el Proyecto y Metodología Geoespacial</h2>
+        <p>Investigación aplicada desarrollada en la UNAH bajo estándares abiertos e Información Geográfica Voluntaria (VGI) para auditar y difundir el impacto del transporte universitario.</p>
+      </div>
+    </div>
+
+    <div class="cards-3">
+      <div class="info-card">
+        <span class="step-tag">FASE 1 · CAMPO Y OSM</span>
+        <h3>Levantamiento GPS y Ajuste Vial</h3>
+        <p>Registro en campo de trazas GPX de ida y regreso mediante <strong>OSMTracker</strong> y depuración topológica (<em>map-matching</em>) sobre la red vial de OpenStreetMap utilizando la plataforma abierta <strong>OHTLI</strong>.</p>
+      </div>
+      <div class="info-card">
+        <span class="step-tag">FASE 2 · ANÁLISIS EN R</span>
+        <h3>Cobertura Barrial e Isócronas</h3>
+        <p>Procesamiento vectorial en <strong>R (sf, tidyverse, osrm)</strong>: cálculo de longitudes (204.83 km), intersección con <em>buffer</em> de 20 m sobre 791 colonias del Distrito Central y modelado de caminata a 15, 30 y 60 minutos.</p>
+      </div>
+      <div class="info-card">
+        <span class="step-tag">FASE 3 · DATOS ABIERTOS</span>
+        <h3>Transferencia y Geoportal Web</h3>
+        <p>Publicación abierta sin licencias propietarias mediante <strong>MapLibre GL JS</strong>, teselas vectoriales de <strong>OpenFreeMap</strong> y despliegue continuo en <strong>GitHub Pages</strong> accesible desde cualquier celular.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN TABLA DE RUTAS -->
+  <section class="block" id="rutas">
+    <div class="section-head">
+      <div>
+        <h2>Resumen Operativo de las 15 Rutas</h2>
+        <p>Indicadores espaciales de longitud, cantidad de colonias interceptadas (buffer de 20 m) y porcentaje de cobertura respecto a las 791 colonias del Distrito Central.</p>
+      </div>
+    </div>
+
+    <div class="table-box">
+      <div class="table-controls">
+        <strong>Detalle por línea de servicio (III PAC 2026)</strong>
+        <input type="text" id="buscarRuta" placeholder="🔍 Buscar ruta (ej. Carrizal, Kennedy)..." onkeyup="filtrarTabla()" />
+      </div>
+      <div class="table-scroll">
+        <table id="tablaRutas">
+          <thead>
+            <tr>
+              <th>Ruta</th>
+              <th>Nombre del Corredor</th>
+              <th>Longitud (km)</th>
+              <th>Colonias Atendidas</th>
+              <th>Cobertura DC (%)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="badge-ruta">Ruta 01</span></td><td>Bulevar Morazán</td><td>6.62 km</td><td>30 colonias</td><td>3.81%</td></tr>
+            <tr><td><span class="badge-ruta">Ruta 02</span></td><td>Kennedy</td><td>7.29 km</td><td>15 colonias</td><td>1.90%</td></tr>
+            <tr><td><span class="badge-ruta">Ruta 03</span></td><td>Centro</td><td>8.07 km</td><td>23 colonias</td><td>2.92%</td></tr>
+            <tr><td><span class="badge-ruta">Ruta 04</span></td><td>Villanueva</td><td>9.29 km</td><td>19 colonias</td><td>2.41%</td></tr>
+            <tr><td><span class="badge-ruta">Ruta 05</span></td><td>Mercado San Pablo</td><td>9.47 km</td><td>33 colonias</td><td>4.19%</td></tr>
+            <tr><td><span class="badge-ruta">Ruta 06</span></td><td>Camosa</td><td>10.01 km</td><td>38 colonias</td><td>4.82%</td></tr>
+            <tr><td><span class="badge-ruta">Ruta 07</span></td><td>Ventu</td><td>10.17 km</td><td>39 colonias</td><td>4.95%</td></tr>
+            <tr><td><span class="badge-ruta">Ruta 08</span></td><td>Mall Premier</td><td>11.61 km</td><td>35 colonias</td><td>4.44%</td></tr>
+            <tr><td><span class="badge-ruta">Ruta 09</span></td><td>Plaza Loarque</td><td>11.65 km</td><td>32 colonias</td><td>4.06%</td></tr>
+            <tr><td><span class="badge-ruta">Ruta 10</span></td><td>Cerro Grande (Zona 4)</td><td>11.76 km</td><td>31 colonias</td><td>3.90%</td></tr>
+            <tr><td><span class="badge-ruta">Ruta 11</span></td><td>Arturo Quesada</td><td>15.06 km</td><td>58 colonias</td><td>7.36%</td></tr>
+            <tr><td><span class="badge-ruta">Ruta 12</span></td><td>Puente Carrizal</td><td>15.45 km</td><td>60 colonias</td><td>7.62%</td></tr>
+            <tr><td><span class="badge-ruta">Ruta 13</span></td><td>Anillo Periférico</td><td>20.69 km</td><td>47 colonias</td><td>5.97%</td></tr>
+            <tr><td><span class="badge-ruta">Ruta 14</span></td><td>Valle de Ángeles</td><td>27.39 km</td><td>26 colonias</td><td>3.30%</td></tr>
+            <tr><td><span class="badge-ruta">Ruta 15</span></td><td>Santa Ana (Desvío)</td><td>30.30 km</td><td>33 colonias</td><td>4.44%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN ENCUESTA ESTUDIANTIL -->
+  <section class="block" id="encuesta">
+    <div class="section-head">
+      <div>
+        <h2>Encuesta Estudiantil y Reporte de Paradas</h2>
+        <p>Ayudanos a mejorar el mapa y a identificar zonas con alta demanda estudiantil para futuros análisis de cobertura y mapas de calor origen–destino.</p>
+      </div>
+    </div>
+
+    <div class="survey-grid">
+      <div class="survey-info">
+        <h3>¿Para qué usamos tus respuestas?</h3>
+        <p>Tus aportes alimentan la segunda fase de investigación espacial sobre movilidad universitaria en la UNAH:</p>
+        <ul>
+          <li>Identificar <strong>colonias con alta demanda</strong> que actualmente están fuera de las isócronas de 15 y 30 minutos.</li>
+          <li>Validar en campo la ubicación exacta de las <strong>paradas tentativas</strong> y horarios de mayor saturación.</li>
+          <li>Generar <strong>mapas de calor agregados</strong> (100% anónimos) para proponer mejoras técnicas al programa «Mi Bienestar».</li>
+        </ul>
+        <!-- Si creas un Google Form, reemplaza el href="#" por el enlace de tu formulario -->
+        <a href="https://forms.google.com" target="_blank" rel="noopener" class="btn btn-primary">
+          📋 Abrir Formulario Oficial en Google Forms
+        </a>
+      </div>
+
+      <div class="survey-form-card">
+        <form id="formMovilidad" onsubmit="enviarEncuesta(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="colonia">Barrio o Colonia de origen *</label>
+              <input type="text" id="colonia" required placeholder="Ej. Col. Kennedy, El Carrizal, Loarque..." />
+            </div>
+            <div class="form-group">
+              <label for="rutaUso">Ruta que utilizás (o te queda más cerca) *</label>
+              <select id="rutaUso" required>
+                <option value="">Seleccioná una opción...</option>
+                <option>Ruta 01 - Bulevar Morazán</option>
+                <option>Ruta 02 - Kennedy</option>
+                <option>Ruta 03 - Centro</option>
+                <option>Ruta 04 - Villanueva</option>
+                <option>Ruta 05 - Mercado San Pablo</option>
+                <option>Ruta 06 - Camosa</option>
+                <option>Ruta 07 - Ventu</option>
+                <option>Ruta 08 - Mall Premier</option>
+                <option>Ruta 09 - Plaza Loarque</option>
+                <option>Ruta 10 - Cerro Grande (Zona 4)</option>
+                <option>Ruta 11 - Arturo Quesada</option>
+                <option>Ruta 12 - Puente Carrizal</option>
+                <option>Ruta 13 - Anillo Periférico</option>
+                <option>Ruta 14 - Valle de Ángeles</option>
+                <option>Ruta 15 - Santa Ana (Desvío)</option>
+                <option>Ninguna ruta pasa cerca de mi colonia</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="jornada">Jornada principal de estudio *</label>
+              <select id="jornada" required>
+                <option value="Mañana">Mañana (6:00 a.m. – 12:00 m.)</option>
+                <option value="Tarde">Tarde (12:00 m. – 5:00 p.m.)</option>
+                <option value="Noche">Noche (5:00 p.m. – 9:00 p.m.)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="caminata">Tiempo aproximado caminando a la parada</label>
+              <select id="caminata">
+                <option>Menos de 15 minutos</option>
+                <option>Entre 15 y 30 minutos</option>
+                <option>Más de 30 minutos</option>
+                <option>No tengo acceso cercano</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="comentario">Sugerencia de nueva parada, desvío o comentario del visor</label>
+            <textarea id="comentario" placeholder="Contanos si hace falta una parada en algún punto específico o qué te pareció el mapa..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+            Enviar Respuesta
+          </button>
+
+          <div id="msgExito" class="alert-success">
+            ✅ ¡Gracias por tu aporte! Tu respuesta ha sido registrada localmente. (Consejo para el administrador: conectá este formulario a Google Forms o SheetDB para almacenar todas las respuestas en la nube).
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- PIE DE PÁGINA -->
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong>Proyecto de Análisis Espacial · Transporte Universitario UNAH</strong><br />
+        Desarrollado por José Antonio Anduray Bonilla · Tegucigalpa, M.D.C., Honduras (2026)
+      </div>
+      <div>
+        Cartografía base: <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> &amp;
+        <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> ·
+        Código en <a href="https://github.com/andurayb10/Mapa_UNAH" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function filtrarTabla() {
+      const filtro = document.getElementById('buscarRuta').value.toLowerCase();
+      const filas = document.querySelectorAll('#tablaRutas tbody tr');
+      filas.forEach(fila => {
+        const texto = fila.textContent.toLowerCase();
+        fila.style.display = texto.includes(filtro) ? '' : 'none';
+      });
+    }
+
+    function enviarEncuesta(e) {
+      e.preventDefault();
+      const datos = {
+        colonia: document.getElementById('colonia').value,
+        ruta: document.getElementById('rutaUso').value,
+        jornada: document.getElementById('jornada').value,
+        caminata: document.getElementById('caminata').value,
+        comentario: document.getElementById('comentario').value,
+        fecha: new Date().toISOString()
+      };
+      const prev = JSON.parse(localStorage.getItem('encuestas_unah') || '[]');
+      prev.push(datos);
+      localStorage.setItem('encuestas_unah', JSON.stringify(prev));
+      document.getElementById('msgExito').style.display = 'block';
+      document.getElementById('formMovilidad').reset();
+    }
+  </script>
+</body>
+</html>
