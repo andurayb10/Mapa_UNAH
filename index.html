@@ -6,20 +6,23 @@
   <title>Sistema de Transporte Universitario (PUM) | UNAH - Geoportal y Movilidad</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
       --unah-blue: #0f2c59;
+      --unah-blue-deep: #071630;
       --unah-blue-mid: #1d4ed8;
       --unah-gold: #eab308;
+      --unah-gold-bright: #facc15;
       --unah-gold-dark: #ca8a04;
-      --bg-light: #f8fafc;
+      --bg-light: #f4f7fb;
       --surface: #ffffff;
       --text-main: #0f172a;
       --text-muted: #475569;
       --border: #e2e8f0;
-      --radius: 12px;
-      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+      --shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.08);
+      --shadow-hover: 0 20px 35px -8px rgba(15, 44, 89, 0.16);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -29,6 +32,21 @@
       color: var(--text-main);
       background: var(--bg-light);
       line-height: 1.6;
+      overflow-x: hidden;
+      background-image: radial-gradient(#cbd5e1 0.85px, transparent 0.85px);
+      background-size: 24px 24px;
+    }
+
+    /* BARRA DE PROGRESO DE SCROLL */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--unah-gold), #fef08a, var(--unah-gold));
+      z-index: 2000;
+      transition: width 0.1s ease-out;
     }
 
     /* NAVBAR */
@@ -36,10 +54,11 @@
       position: sticky;
       top: 0;
       z-index: 1000;
-      background: rgba(15, 44, 89, 0.97);
-      backdrop-filter: blur(8px);
+      background: rgba(9, 29, 62, 0.94);
+      backdrop-filter: blur(12px);
       color: #fff;
-      border-bottom: 3px solid var(--unah-gold);
+      border-bottom: 2px solid rgba(234, 179, 8, 0.85);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
     }
     .nav-container {
       max-width: 1240px;
@@ -53,26 +72,44 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.8rem;
       text-decoration: none;
       color: #fff;
     }
     .brand-badge {
-      background: var(--unah-gold);
-      color: var(--unah-blue);
-      font-weight: 800;
-      padding: 0.35rem 0.65rem;
-      border-radius: 8px;
+      background: linear-gradient(135deg, var(--unah-gold), #facc15);
+      color: var(--unah-blue-deep);
+      font-weight: 900;
+      padding: 0.4rem 0.72rem;
+      border-radius: 9px;
       font-size: 0.9rem;
       letter-spacing: 0.5px;
+      box-shadow: 0 0 15px rgba(234, 179, 8, 0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
     }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      background: #16a34a;
+      border-radius: 50%;
+      display: inline-block;
+      animation: pulseGreen 1.8s infinite;
+    }
+    @keyframes pulseGreen {
+      0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.7); }
+      70% { box-shadow: 0 0 0 6px rgba(22, 163, 74, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+    }
+
     .brand-title { font-weight: 700; font-size: 1.05rem; line-height: 1.2; }
     .brand-sub { font-size: 0.75rem; color: #cbd5e1; display: block; font-weight: 400; }
 
     nav ul {
       list-style: none;
       display: flex;
-      gap: 1.35rem;
+      gap: 1.45rem;
       align-items: center;
     }
     nav a {
@@ -80,111 +117,240 @@
       text-decoration: none;
       font-size: 0.9rem;
       font-weight: 500;
+      position: relative;
+      padding: 0.25rem 0;
       transition: color 0.2s;
     }
-    nav a:hover { color: var(--unah-gold); }
+    nav a:not(.nav-cta)::after {
+      content: "";
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0%;
+      height: 2px;
+      background: var(--unah-gold);
+      transition: width 0.25s ease;
+    }
+    nav a:not(.nav-cta):hover { color: var(--unah-gold); }
+    nav a:not(.nav-cta):hover::after { width: 100%; }
+
     .nav-cta {
       background: var(--unah-gold);
-      color: var(--unah-blue) !important;
-      padding: 0.45rem 0.95rem;
-      border-radius: 8px;
+      color: var(--unah-blue-deep) !important;
+      padding: 0.5rem 1rem;
+      border-radius: 9px;
       font-weight: 700 !important;
+      box-shadow: 0 4px 12px rgba(234, 179, 8, 0.28);
+      transition: transform 0.2s, background 0.2s, box-shadow 0.2s !important;
     }
-    .nav-cta:hover { background: #facc15; }
+    .nav-cta:hover {
+      background: var(--unah-gold-bright);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(234, 179, 8, 0.42);
+    }
 
-    /* HERO */
-    .hero {
-      background: linear-gradient(135deg, #091d3e 0%, #0f2c59 55%, #1e3a8a 100%);
+    .menu-toggle {
+      display: none;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
       color: #fff;
-      padding: 3.5rem 1.25rem 4rem;
+      padding: 0.45rem 0.7rem;
+      border-radius: 8px;
+      font-size: 1.15rem;
+      cursor: pointer;
     }
+
+    /* HERO CON FONDO CARTOGRÁFICO Y RUTA ANIMADA */
+    .hero {
+      position: relative;
+      background: radial-gradient(circle at 80% 20%, #1e3a8a 0%, #0f2c59 48%, #071630 100%);
+      color: #fff;
+      padding: 4rem 1.25rem 5rem;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: -120px;
+      right: -80px;
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, rgba(234, 179, 8, 0.16) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
     .hero-inner {
+      position: relative;
+      z-index: 2;
       max-width: 1240px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
+      grid-template-columns: 1.3fr 1fr;
       gap: 2.5rem;
       align-items: center;
     }
     .pill {
-      display: inline-block;
-      background: rgba(234, 179, 8, 0.16);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(234, 179, 8, 0.14);
       border: 1px solid rgba(234, 179, 8, 0.45);
       color: #fde047;
       font-size: 0.78rem;
-      font-weight: 600;
-      padding: 0.3rem 0.8rem;
+      font-weight: 700;
+      padding: 0.35rem 0.9rem;
       border-radius: 999px;
-      margin-bottom: 1rem;
+      margin-bottom: 1.1rem;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
     }
     .hero h1 {
-      font-size: clamp(1.75rem, 3.2vw, 2.55rem);
-      font-weight: 800;
-      line-height: 1.2;
-      margin-bottom: 1rem;
+      font-size: clamp(1.85rem, 3.4vw, 2.75rem);
+      font-weight: 900;
+      line-height: 1.16;
+      margin-bottom: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+    .hero h1 span.highlight {
+      color: var(--unah-gold);
     }
     .hero p {
       color: #cbd5e1;
-      font-size: 1.02rem;
-      margin-bottom: 1.65rem;
+      font-size: 1.03rem;
+      margin-bottom: 1.85rem;
       max-width: 620px;
     }
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.85rem;
+      gap: 0.9rem;
     }
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      padding: 0.75rem 1.35rem;
+      gap: 0.55rem;
+      padding: 0.82rem 1.45rem;
       border-radius: 10px;
       font-weight: 700;
       font-size: 0.95rem;
       text-decoration: none;
       cursor: pointer;
       border: none;
-      transition: transform 0.15s, background 0.2s;
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
-    .btn:hover { transform: translateY(-1px); }
-    .btn-primary { background: var(--unah-gold); color: var(--unah-blue); }
-    .btn-primary:hover { background: #facc15; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: var(--unah-gold);
+      color: var(--unah-blue-deep);
+      box-shadow: 0 8px 20px rgba(234, 179, 8, 0.3);
+    }
+    .btn-primary:hover {
+      background: var(--unah-gold-bright);
+      box-shadow: 0 12px 24px rgba(234, 179, 8, 0.45);
+    }
     .btn-outline {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.08);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(6px);
     }
-    .btn-outline:hover { background: rgba(255, 255, 255, 0.18); }
+    .btn-outline:hover { background: rgba(255, 255, 255, 0.16); }
+
+    /* PANEL DERECHO DEL HERO: RUTA ANIMADA + REQUISITOS */
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .route-radar-card {
+      background: rgba(7, 22, 48, 0.65);
+      border: 1px solid rgba(234, 179, 8, 0.32);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+    .radar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: #94a3b8;
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+    .radar-header span.tag-live {
+      color: #fde047;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .route-svg {
+      width: 100%;
+      height: 82px;
+      display: block;
+    }
+    .route-dash {
+      stroke-dasharray: 8 6;
+      animation: dashFlow 18s linear infinite;
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -300; }
+    }
+    .stop-pulse {
+      transform-origin: center;
+      animation: stopPing 2.4s infinite ease-out;
+    }
+    @keyframes stopPing {
+      0% { opacity: 0.9; r: 4; }
+      100% { opacity: 0; r: 13; }
+    }
 
     .req-card {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: var(--radius);
-      padding: 1.5rem;
+      padding: 1.35rem 1.45rem;
+      backdrop-filter: blur(8px);
     }
     .req-card h3 {
       color: var(--unah-gold);
-      font-size: 1.05rem;
-      margin-bottom: 0.85rem;
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
       display: flex;
       align-items: center;
       gap: 0.5rem;
     }
-    .req-list { list-style: none; display: grid; gap: 0.7rem; font-size: 0.92rem; color: #e2e8f0; }
+    .req-list { list-style: none; display: grid; gap: 0.6rem; font-size: 0.88rem; color: #e2e8f0; }
     .req-list li {
-      background: rgba(15, 23, 42, 0.35);
-      padding: 0.65rem 0.85rem;
+      background: rgba(7, 22, 48, 0.5);
+      padding: 0.6rem 0.85rem;
       border-radius: 8px;
       border-left: 3px solid var(--unah-gold);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .req-list li:hover {
+      transform: translateX(4px);
+      background: rgba(7, 22, 48, 0.75);
     }
 
     /* KPI STRIP */
     .kpi-section {
       max-width: 1240px;
-      margin: -2.2rem auto 0;
+      margin: -2.6rem auto 0;
       padding: 0 1.25rem;
       position: relative;
       z-index: 10;
@@ -192,26 +358,40 @@
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 1rem;
+      gap: 1.1rem;
     }
     .kpi-card {
       background: var(--surface);
       border-radius: var(--radius);
-      padding: 1.25rem 1.35rem;
+      padding: 1.35rem 1.4rem;
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
       border-top: 4px solid var(--unah-blue);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-hover);
     }
     .kpi-card.gold { border-top-color: var(--unah-gold); }
-    .kpi-num { font-size: 1.85rem; font-weight: 800; color: var(--unah-blue); line-height: 1.1; }
-    .kpi-label { font-size: 0.85rem; font-weight: 600; color: var(--text-main); margin-top: 0.35rem; }
+    .kpi-icon {
+      position: absolute;
+      right: 1rem;
+      top: 1rem;
+      font-size: 1.5rem;
+      opacity: 0.16;
+    }
+    .kpi-num { font-size: 1.9rem; font-weight: 900; color: var(--unah-blue); line-height: 1.1; }
+    .kpi-label { font-size: 0.86rem; font-weight: 700; color: var(--text-main); margin-top: 0.35rem; }
     .kpi-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.15rem; }
 
     /* SECTIONS GENERAL */
     section.block {
       max-width: 1240px;
       margin: 0 auto;
-      padding: 3.5rem 1.25rem 1rem;
+      padding: 4rem 1.25rem 1rem;
     }
     .section-head {
       display: flex;
@@ -219,17 +399,28 @@
       justify-content: space-between;
       align-items: flex-end;
       gap: 1rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.6rem;
+    }
+    .section-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--unah-blue-mid);
+      margin-bottom: 0.35rem;
     }
     .section-head h2 {
-      font-size: 1.6rem;
+      font-size: 1.7rem;
       font-weight: 800;
       color: var(--unah-blue);
+      letter-spacing: -0.01em;
     }
     .section-head p {
       color: var(--text-muted);
       max-width: 680px;
       font-size: 0.96rem;
+      margin-top: 0.25rem;
     }
 
     /* VISOR EMBED */
@@ -239,54 +430,66 @@
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
       overflow: hidden;
+      transition: box-shadow 0.3s ease;
+    }
+    .visor-wrapper:hover {
+      box-shadow: var(--shadow-hover);
     }
     .visor-toolbar {
-      background: #f1f5f9;
-      padding: 0.75rem 1.25rem;
-      border-bottom: 1px solid var(--border);
+      background: linear-gradient(90deg, #0f2c59, #1e3a8a);
+      padding: 0.8rem 1.25rem;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 0.75rem;
-      font-size: 0.86rem;
-      color: var(--text-muted);
+      font-size: 0.85rem;
+      color: #e2e8f0;
     }
-    .visor-tips { display: flex; flex-wrap: wrap; gap: 1rem; }
-    .visor-tips span strong { color: var(--unah-blue); }
+    .visor-tips { display: flex; flex-wrap: wrap; gap: 1.1rem; }
+    .visor-tips span strong { color: var(--unah-gold); }
     .visor-frame {
       width: 100%;
-      height: 680px;
+      height: 690px;
       border: none;
       display: block;
+      background: #e2e8f0;
     }
 
     /* METODOLOGIA & PROYECTO */
     .cards-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 1.25rem;
-      margin-bottom: 2rem;
+      gap: 1.35rem;
+      margin-bottom: 1.5rem;
     }
     .info-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 1.4rem;
+      padding: 1.6rem;
       box-shadow: var(--shadow);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      position: relative;
+    }
+    .info-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-hover);
+      border-color: #cbd5e1;
     }
     .info-card .step-tag {
       display: inline-block;
       background: #eff6ff;
       color: var(--unah-blue-mid);
-      font-weight: 700;
-      font-size: 0.75rem;
-      padding: 0.2rem 0.6rem;
+      font-weight: 800;
+      font-size: 0.74rem;
+      padding: 0.28rem 0.68rem;
       border-radius: 6px;
-      margin-bottom: 0.6rem;
+      margin-bottom: 0.75rem;
+      letter-spacing: 0.4px;
     }
-    .info-card h3 { font-size: 1.05rem; margin-bottom: 0.5rem; color: var(--unah-blue); }
-    .info-card p { font-size: 0.9rem; color: var(--text-muted); }
+    .info-card h3 { font-size: 1.1rem; margin-bottom: 0.55rem; color: var(--unah-blue); }
+    .info-card p { font-size: 0.91rem; color: var(--text-muted); }
 
     /* TABLA DE RUTAS */
     .table-box {
@@ -297,21 +500,28 @@
       overflow: hidden;
     }
     .table-controls {
-      padding: 1rem 1.25rem;
+      padding: 1.1rem 1.35rem;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 0.75rem;
+      background: #ffffff;
     }
     .table-controls input {
-      padding: 0.55rem 0.9rem;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
+      padding: 0.6rem 0.95rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
       font-size: 0.9rem;
-      width: 280px;
+      width: 300px;
       max-width: 100%;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .table-controls input:focus {
+      outline: none;
+      border-color: var(--unah-blue-mid);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
     }
     .table-scroll { overflow-x: auto; }
     table {
@@ -321,15 +531,38 @@
       text-align: left;
     }
     thead { background: var(--unah-blue); color: #fff; }
-    th, td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); }
-    tbody tr:hover { background: #f8fafc; }
+    th, td { padding: 0.85rem 1.15rem; border-bottom: 1px solid var(--border); }
+    tbody tr {
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+    tbody tr:hover {
+      background: #eff6ff;
+    }
     .badge-ruta {
       background: #e0e7ff;
       color: #1e3a8a;
-      font-weight: 700;
-      padding: 0.2rem 0.55rem;
+      font-weight: 800;
+      padding: 0.25rem 0.65rem;
       border-radius: 6px;
       font-size: 0.82rem;
+      display: inline-block;
+    }
+    .cov-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .cov-bar {
+      width: 70px;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .cov-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--unah-blue-mid), var(--unah-gold));
+      border-radius: 999px;
     }
 
     /* ENCUESTA Y REPORTE */
@@ -340,21 +573,22 @@
       align-items: start;
     }
     .survey-info {
-      background: linear-gradient(160deg, #0f2c59 0%, #1e3a8a 100%);
+      background: linear-gradient(155deg, #091d3e 0%, #0f2c59 55%, #1e3a8a 100%);
       color: #fff;
       border-radius: var(--radius);
-      padding: 1.75rem;
+      padding: 1.9rem;
       box-shadow: var(--shadow);
+      border-top: 4px solid var(--unah-gold);
     }
-    .survey-info h3 { font-size: 1.25rem; margin-bottom: 0.75rem; color: var(--unah-gold); }
-    .survey-info p { font-size: 0.93rem; color: #e2e8f0; margin-bottom: 1rem; }
-    .survey-info ul { padding-left: 1.2rem; font-size: 0.9rem; color: #cbd5e1; display: grid; gap: 0.5rem; margin-bottom: 1.25rem; }
+    .survey-info h3 { font-size: 1.3rem; margin-bottom: 0.75rem; color: var(--unah-gold); }
+    .survey-info p { font-size: 0.94rem; color: #e2e8f0; margin-bottom: 1.1rem; }
+    .survey-info ul { padding-left: 1.2rem; font-size: 0.9rem; color: #cbd5e1; display: grid; gap: 0.65rem; margin-bottom: 1.5rem; }
 
     .survey-form-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 1.75rem;
+      padding: 1.9rem;
       box-shadow: var(--shadow);
     }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
@@ -362,32 +596,50 @@
     .form-group label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 0.35rem; color: var(--text-main); }
     .form-group input, .form-group select, .form-group textarea {
       width: 100%;
-      padding: 0.62rem 0.85rem;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
+      padding: 0.68rem 0.9rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
       font-family: inherit;
       font-size: 0.9rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none;
+      border-color: var(--unah-blue-mid);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
     }
     .form-group textarea { resize: vertical; min-height: 85px; }
     .alert-success {
       display: none;
       margin-top: 1rem;
-      padding: 0.85rem 1rem;
+      padding: 0.9rem 1rem;
       background: #dcfce7;
       border: 1px solid #86efac;
       color: #166534;
-      border-radius: 8px;
+      border-radius: 9px;
       font-size: 0.9rem;
       font-weight: 500;
     }
 
+    /* ANIMACIÓN DE APARICIÓN AL HACER SCROLL */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.65s ease-out, transform 0.65s ease-out;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
     /* FOOTER */
     footer {
-      margin-top: 4rem;
-      background: #091d3e;
+      margin-top: 4.5rem;
+      background: var(--unah-blue-deep);
       color: #cbd5e1;
-      padding: 2.5rem 1.25rem;
+      padding: 2.75rem 1.25rem;
       font-size: 0.88rem;
+      border-top: 3px solid var(--unah-gold);
     }
     .footer-inner {
       max-width: 1240px;
@@ -400,6 +652,7 @@
     }
     footer strong { color: #fff; }
     footer a { color: var(--unah-gold); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
 
     @media (max-width: 960px) {
       .hero-inner, .survey-grid { grid-template-columns: 1fr; }
@@ -407,30 +660,47 @@
       .cards-3 { grid-template-columns: 1fr; }
       .visor-frame { height: 540px; }
     }
-    @media (max-width: 600px) {
-      nav ul { display: none; }
+    @media (max-width: 720px) {
+      .menu-toggle { display: block; }
+      nav ul {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #091d3e;
+        flex-direction: column;
+        padding: 1rem 1.25rem 1.5rem;
+        border-bottom: 2px solid var(--unah-gold);
+        align-items: flex-start;
+      }
+      nav ul.open { display: flex; }
       .kpi-grid, .form-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
+  <!-- BARRA DE PROGRESO -->
+  <div id="scroll-progress"></div>
+
   <!-- NAVEGACIÓN -->
   <header>
     <div class="nav-container">
       <a href="#inicio" class="brand">
-        <span class="brand-badge">UNAH · PUM</span>
+        <span class="brand-badge"><span class="live-dot"></span> UNAH · PUM</span>
         <div>
           <span class="brand-title">Transporte Universitario Gratuito</span>
           <span class="brand-sub">Geoportal de Rutas y Movilidad · Distrito Central</span>
         </div>
       </a>
+      <button class="menu-toggle" aria-label="Abrir menú" onclick="document.getElementById('navList').classList.toggle('open')">☰</button>
       <nav>
-        <ul>
-          <li><a href="#visor">Visor Interactivo</a></li>
-          <li><a href="#proyecto">Proyecto y Metodología</a></li>
-          <li><a href="#rutas">15 Rutas</a></li>
-          <li><a href="#encuesta" class="nav-cta">Encuesta Estudiantil</a></li>
+        <ul id="navList">
+          <li><a href="#visor" onclick="this.closest('ul').classList.remove('open')">Visor Interactivo</a></li>
+          <li><a href="#proyecto" onclick="this.closest('ul').classList.remove('open')">Proyecto y Metodología</a></li>
+          <li><a href="#rutas" onclick="this.closest('ul').classList.remove('open')">15 Rutas</a></li>
+          <li><a href="#encuesta" class="nav-cta" onclick="this.closest('ul').classList.remove('open')">Encuesta Estudiantil</a></li>
         </ul>
       </nav>
     </div>
@@ -441,7 +711,7 @@
     <div class="hero-inner">
       <div>
         <span class="pill">Programa Institucional «Mi Bienestar» · UNAH</span>
-        <h1>Conocé las rutas, paradas y cobertura del transporte gratuito hacia Ciudad Universitaria</h1>
+        <h1>Conocé las <span class="highlight">rutas, paradas y cobertura</span> del transporte gratuito hacia Ciudad Universitaria</h1>
         <p>
           Plataforma abierta de información geográfica desarrollada con OpenStreetMap y análisis espacial en R para ayudar a la comunidad estudiantil de Tegucigalpa y Comayagüela a planificar sus traslados de forma segura y gratuita.
         </p>
@@ -451,13 +721,45 @@
         </div>
       </div>
 
-      <div class="req-card">
-        <h3>🚌 Requisitos y Lineamientos de Abordaje</h3>
-        <ul class="req-list">
-          <li><strong>Documentación obligatoria:</strong> Presentar tu <em>Carné Estudiantil</em> vigente y tu <em>Forma 03</em> al abordar la unidad.</li>
-          <li><strong>Capacidad por autobús:</strong> Máximo <strong>28 pasajeros sentados</strong> por recorrido (flota de 26 unidades tipo Coaster). No se permite viajar de pie.</li>
-          <li><strong>Recomendación:</strong> Llegar a tu parada tentativa con 10 a 15 minutos de anticipación respecto al horario oficial.</li>
-        </ul>
+      <div class="hero-right">
+        <!-- ANIMACIÓN TEMÁTICA DE RUTA Y UNIDAD EN MOVIMIENTO -->
+        <div class="route-radar-card">
+          <div class="radar-header">
+            <span>Corredor Vial · Distrito Central</span>
+            <span class="tag-live"><span class="live-dot"></span> 15 Rutas Mapeadas → CU</span>
+          </div>
+          <svg class="route-svg" viewBox="0 0 460 82" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 18 65 Q 120 12, 220 48 T 432 26" stroke="rgba(255,255,255,0.18)" stroke-width="3" stroke-linecap="round"/>
+            <path id="busRoutePath" class="route-dash" d="M 18 58 C 95 62, 130 22, 215 32 C 295 42, 340 16, 432 26" stroke="#eab308" stroke-width="3.5" stroke-linecap="round"/>
+            
+            <circle cx="18" cy="58" r="5" fill="#0f2c59" stroke="#eab308" stroke-width="2.5"/>
+            <circle cx="132" cy="34" r="4.5" fill="#0f2c59" stroke="#ffffff" stroke-width="2"/>
+            <circle cx="268" cy="33" r="4.5" fill="#0f2c59" stroke="#ffffff" stroke-width="2"/>
+            
+            <circle class="stop-pulse" cx="432" cy="26" r="6" fill="rgba(234,179,8,0.45)"/>
+            <circle cx="432" cy="26" r="6.5" fill="#eab308" stroke="#071630" stroke-width="2"/>
+            <text x="385" y="13" fill="#fde047" font-size="10" font-weight="700" font-family="Inter, sans-serif">UNAH · CU</text>
+            <text x="10" y="76" fill="#94a3b8" font-size="9.5" font-weight="600" font-family="Inter, sans-serif">Origen / Colonia</text>
+
+            <g>
+              <rect x="-11" y="-7" width="22" height="14" rx="4" fill="#ffffff" stroke="#0f2c59" stroke-width="2"/>
+              <rect x="-7" y="-4" width="6" height="5" rx="1" fill="#1d4ed8"/>
+              <rect x="1" y="-4" width="6" height="5" rx="1" fill="#1d4ed8"/>
+              <animateMotion dur="7s" repeatCount="indefinite" rotate="auto">
+                <mpath href="#busRoutePath"/>
+              </animateMotion>
+            </g>
+          </svg>
+        </div>
+
+        <div class="req-card">
+          <h3>🚌 Requisitos y Lineamientos de Abordaje</h3>
+          <ul class="req-list">
+            <li><strong>Documentación obligatoria:</strong> Presentar tu <em>Carné Estudiantil</em> vigente y tu <em>Forma 03</em> al abordar la unidad.</li>
+            <li><strong>Capacidad por autobús:</strong> Máximo <strong>28 pasajeros sentados</strong> por recorrido (flota de 26 unidades tipo Coaster). No se permite viajar de pie.</li>
+            <li><strong>Recomendación:</strong> Llegar a tu parada tentativa con 10 a 15 minutos de anticipación respecto al horario oficial.</li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
@@ -465,22 +767,26 @@
   <!-- INDICADORES CLAVE -->
   <div class="kpi-section">
     <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-num">15 Rutas</div>
+      <div class="kpi-card reveal">
+        <span class="kpi-icon">🚌</span>
+        <div class="kpi-num"><span class="counter" data-target="15">15</span> Rutas</div>
         <div class="kpi-label">204.83 km de red activa</div>
         <div class="kpi-sub">Conectando Tegucigalpa y Comayagüela</div>
       </div>
-      <div class="kpi-card gold">
-        <div class="kpi-num">250 Colonias</div>
+      <div class="kpi-card gold reveal">
+        <span class="kpi-icon">🏘️</span>
+        <div class="kpi-num"><span class="counter" data-target="250">250</span> Colonias</div>
         <div class="kpi-label">31.61% del Distrito Central</div>
         <div class="kpi-sub">De 791 barrios y colonias oficiales</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-num">~20,000</div>
+      <div class="kpi-card reveal">
+        <span class="kpi-icon">🎓</span>
+        <div class="kpi-num">~<span class="counter" data-target="20000">20,000</span></div>
         <div class="kpi-label">Estudiantes beneficiados</div>
         <div class="kpi-sub">43.4% de cobertura (Matrícula: 46,093)</div>
       </div>
-      <div class="kpi-card gold">
+      <div class="kpi-card gold reveal">
+        <span class="kpi-icon">🚶</span>
         <div class="kpi-num">15 · 30 · 60m</div>
         <div class="kpi-label">Isócronas peatonales</div>
         <div class="kpi-sub">Modelado real de caminata con OSRM</div>
@@ -489,13 +795,14 @@
   </div>
 
   <!-- SECCIÓN VISOR INTERACTIVO -->
-  <section class="block" id="visor">
+  <section class="block reveal" id="visor">
     <div class="section-head">
       <div>
+        <span class="section-tag">Cartografía Web Interactiva</span>
         <h2>Visor Cartográfico Interactivo</h2>
         <p>Filtrá tu ruta, activá o desactivá la capa de barrios y colonias atendidas, revisá las paradas tentativas y medí el tiempo de caminata hasta el punto de abordaje.</p>
       </div>
-      <a href= "mapa.html" target="_blank" rel="noopener" class="btn btn-primary">
+      <a href="mapa.html" target="_blank" rel="noopener" class="btn btn-primary">
         ↗ Abrir visor en pantalla completa
       </a>
     </div>
@@ -519,9 +826,10 @@
   </section>
 
   <!-- SECCIÓN PROYECTO Y METODOLOGÍA -->
-  <section class="block" id="proyecto">
+  <section class="block reveal" id="proyecto">
     <div class="section-head">
       <div>
+        <span class="section-tag">Ciencia de Datos Espaciales</span>
         <h2>Sobre el Proyecto y Metodología Geoespacial</h2>
         <p>Investigación aplicada desarrollada en la UNAH bajo estándares abiertos e Información Geográfica Voluntaria (VGI) para auditar y difundir el impacto del transporte universitario.</p>
       </div>
@@ -547,9 +855,10 @@
   </section>
 
   <!-- SECCIÓN TABLA DE RUTAS -->
-  <section class="block" id="rutas">
+  <section class="block reveal" id="rutas">
     <div class="section-head">
       <div>
+        <span class="section-tag">Inventario de Corredores</span>
         <h2>Resumen Operativo de las 15 Rutas</h2>
         <p>Indicadores espaciales de longitud, cantidad de colonias interceptadas (buffer de 20 m) y porcentaje de cobertura respecto a las 791 colonias del Distrito Central.</p>
       </div>
@@ -572,21 +881,21 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td><span class="badge-ruta">Ruta 01</span></td><td>Bulevar Morazán</td><td>6.62 km</td><td>30 colonias</td><td>3.81%</td></tr>
-            <tr><td><span class="badge-ruta">Ruta 02</span></td><td>Kennedy</td><td>7.29 km</td><td>15 colonias</td><td>1.90%</td></tr>
-            <tr><td><span class="badge-ruta">Ruta 03</span></td><td>Centro</td><td>8.07 km</td><td>23 colonias</td><td>2.92%</td></tr>
-            <tr><td><span class="badge-ruta">Ruta 04</span></td><td>Villanueva</td><td>9.29 km</td><td>19 colonias</td><td>2.41%</td></tr>
-            <tr><td><span class="badge-ruta">Ruta 05</span></td><td>Mercado San Pablo</td><td>9.47 km</td><td>33 colonias</td><td>4.19%</td></tr>
-            <tr><td><span class="badge-ruta">Ruta 06</span></td><td>Camosa</td><td>10.01 km</td><td>38 colonias</td><td>4.82%</td></tr>
-            <tr><td><span class="badge-ruta">Ruta 07</span></td><td>Ventu</td><td>10.17 km</td><td>39 colonias</td><td>4.95%</td></tr>
-            <tr><td><span class="badge-ruta">Ruta 08</span></td><td>Mall Premier</td><td>11.61 km</td><td>35 colonias</td><td>4.44%</td></tr>
-            <tr><td><span class="badge-ruta">Ruta 09</span></td><td>Plaza Loarque</td><td>11.65 km</td><td>32 colonias</td><td>4.06%</td></tr>
-            <tr><td><span class="badge-ruta">Ruta 10</span></td><td>Cerro Grande (Zona 4)</td><td>11.76 km</td><td>31 colonias</td><td>3.90%</td></tr>
-            <tr><td><span class="badge-ruta">Ruta 11</span></td><td>Arturo Quesada</td><td>15.06 km</td><td>58 colonias</td><td>7.36%</td></tr>
-            <tr><td><span class="badge-ruta">Ruta 12</span></td><td>Puente Carrizal</td><td>15.45 km</td><td>60 colonias</td><td>7.62%</td></tr>
-            <tr><td><span class="badge-ruta">Ruta 13</span></td><td>Anillo Periférico</td><td>20.69 km</td><td>47 colonias</td><td>5.97%</td></tr>
-            <tr><td><span class="badge-ruta">Ruta 14</span></td><td>Valle de Ángeles</td><td>27.39 km</td><td>26 colonias</td><td>3.30%</td></tr>
-            <tr><td><span class="badge-ruta">Ruta 15</span></td><td>Santa Ana (Desvío)</td><td>30.30 km</td><td>33 colonias</td><td>4.44%</td></tr>
+            <tr><td><span class="badge-ruta">Ruta 01</span></td><td>Bulevar Morazán</td><td>6.62 km</td><td>30 colonias</td><td><div class="cov-bar-wrap"><span>3.81%</span><div class="cov-bar"><div class="cov-fill" style="width:48%"></div></div></div></td></tr>
+            <tr><td><span class="badge-ruta">Ruta 02</span></td><td>Kennedy</td><td>7.29 km</td><td>15 colonias</td><td><div class="cov-bar-wrap"><span>1.90%</span><div class="cov-bar"><div class="cov-fill" style="width:25%"></div></div></div></td></tr>
+            <tr><td><span class="badge-ruta">Ruta 03</span></td><td>Centro</td><td>8.07 km</td><td>23 colonias</td><td><div class="cov-bar-wrap"><span>2.92%</span><div class="cov-bar"><div class="cov-fill" style="width:38%"></div></div></div></td></tr>
+            <tr><td><span class="badge-ruta">Ruta 04</span></td><td>Villanueva</td><td>9.29 km</td><td>19 colonias</td><td><div class="cov-bar-wrap"><span>2.41%</span><div class="cov-bar"><div class="cov-fill" style="width:32%"></div></div></div></td></tr>
+            <tr><td><span class="badge-ruta">Ruta 05</span></td><td>Mercado San Pablo</td><td>9.47 km</td><td>33 colonias</td><td><div class="cov-bar-wrap"><span>4.19%</span><div class="cov-bar"><div class="cov-fill" style="width:55%"></div></div></div></td></tr>
+            <tr><td><span class="badge-ruta">Ruta 06</span></td><td>Camosa</td><td>10.01 km</td><td>38 colonias</td><td><div class="cov-bar-wrap"><span>4.82%</span><div class="cov-bar"><div class="cov-fill" style="width:63%"></div></div></div></td></tr>
+            <tr><td><span class="badge-ruta">Ruta 07</span></td><td>Ventu</td><td>10.17 km</td><td>39 colonias</td><td><div class="cov-bar-wrap"><span>4.95%</span><div class="cov-bar"><div class="cov-fill" style="width:65%"></div></div></div></td></tr>
+            <tr><td><span class="badge-ruta">Ruta 08</span></td><td>Mall Premier</td><td>11.61 km</td><td>35 colonias</td><td><div class="cov-bar-wrap"><span>4.44%</span><div class="cov-bar"><div class="cov-fill" style="width:58%"></div></div></div></td></tr>
+            <tr><td><span class="badge-ruta">Ruta 09</span></td><td>Plaza Loarque</td><td>11.65 km</td><td>32 colonias</td><td><div class="cov-bar-wrap"><span>4.06%</span><div class="cov-bar"><div class="cov-fill" style="width:53%"></div></div></div></td></tr>
+            <tr><td><span class="badge-ruta">Ruta 10</span></td><td>Cerro Grande (Zona 4)</td><td>11.76 km</td><td>31 colonias</td><td><div class="cov-bar-wrap"><span>3.90%</span><div class="cov-bar"><div class="cov-fill" style="width:51%"></div></div></div></td></tr>
+            <tr><td><span class="badge-ruta">Ruta 11</span></td><td>Arturo Quesada</td><td>15.06 km</td><td>58 colonias</td><td><div class="cov-bar-wrap"><span>7.36%</span><div class="cov-bar"><div class="cov-fill" style="width:96%"></div></div></div></td></tr>
+            <tr><td><span class="badge-ruta">Ruta 12</span></td><td>Puente Carrizal</td><td>15.45 km</td><td>60 colonias</td><td><div class="cov-bar-wrap"><span>7.62%</span><div class="cov-bar"><div class="cov-fill" style="width:100%"></div></div></div></td></tr>
+            <tr><td><span class="badge-ruta">Ruta 13</span></td><td>Anillo Periférico</td><td>20.69 km</td><td>47 colonias</td><td><div class="cov-bar-wrap"><span>5.97%</span><div class="cov-bar"><div class="cov-fill" style="width:78%"></div></div></div></td></tr>
+            <tr><td><span class="badge-ruta">Ruta 14</span></td><td>Valle de Ángeles</td><td>27.39 km</td><td>26 colonias</td><td><div class="cov-bar-wrap"><span>3.30%</span><div class="cov-bar"><div class="cov-fill" style="width:43%"></div></div></div></td></tr>
+            <tr><td><span class="badge-ruta">Ruta 15</span></td><td>Santa Ana (Desvío)</td><td>30.30 km</td><td>33 colonias</td><td><div class="cov-bar-wrap"><span>4.44%</span><div class="cov-bar"><div class="cov-fill" style="width:58%"></div></div></div></td></tr>
           </tbody>
         </table>
       </div>
@@ -594,138 +903,13 @@
   </section>
 
   <!-- SECCIÓN ENCUESTA ESTUDIANTIL -->
-  <section class="block" id="encuesta">
+  <section class="block reveal" id="encuesta">
     <div class="section-head">
       <div>
+        <span class="section-tag">Participación Estudiantil</span>
         <h2>Encuesta Estudiantil y Reporte de Paradas</h2>
         <p>Ayudanos a mejorar el mapa y a identificar zonas con alta demanda estudiantil para futuros análisis de cobertura y mapas de calor origen–destino.</p>
       </div>
     </div>
 
-    <div class="survey-grid">
-      <div class="survey-info">
-        <h3>¿Para qué usamos tus respuestas?</h3>
-        <p>Tus aportes alimentan la segunda fase de investigación espacial sobre movilidad universitaria en la UNAH:</p>
-        <ul>
-          <li>Identificar <strong>colonias con alta demanda</strong> que actualmente están fuera de las isócronas de 15 y 30 minutos.</li>
-          <li>Validar en campo la ubicación exacta de las <strong>paradas tentativas</strong> y horarios de mayor saturación.</li>
-          <li>Generar <strong>mapas de calor agregados</strong> (100% anónimos) para proponer mejoras técnicas al programa «Mi Bienestar».</li>
-        </ul>
-        <!-- Si creas un Google Form, reemplaza el href="#" por el enlace de tu formulario -->
-        <a href="https://docs.google.com/forms/d/e/1FAIpQLSdLbKvxnd1WJJwk6lUsUzcqHMQIMkSa6autrcWSpcMeEFUGBg/viewform?usp=dialog" target="_blank" rel="noopener" class="btn btn-primary">
-          📋 Abrir Formulario Oficial en Google Forms
-        </a>
-      </div>
-
-      <div class="survey-form-card">
-        <form id="formMovilidad" onsubmit="enviarEncuesta(event)">
-          <div class="form-row">
-            <div class="form-group">
-              <label for="colonia">Barrio o Colonia de origen *</label>
-              <input type="text" id="colonia" required placeholder="Ej. Col. Kennedy, El Carrizal, Loarque..." />
-            </div>
-            <div class="form-group">
-              <label for="rutaUso">Ruta que utilizás (o te queda más cerca) *</label>
-              <select id="rutaUso" required>
-                <option value="">Seleccioná una opción...</option>
-                <option>Ruta 01 - Bulevar Morazán</option>
-                <option>Ruta 02 - Kennedy</option>
-                <option>Ruta 03 - Centro</option>
-                <option>Ruta 04 - Villanueva</option>
-                <option>Ruta 05 - Mercado San Pablo</option>
-                <option>Ruta 06 - Camosa</option>
-                <option>Ruta 07 - Ventu</option>
-                <option>Ruta 08 - Mall Premier</option>
-                <option>Ruta 09 - Plaza Loarque</option>
-                <option>Ruta 10 - Cerro Grande (Zona 4)</option>
-                <option>Ruta 11 - Arturo Quesada</option>
-                <option>Ruta 12 - Puente Carrizal</option>
-                <option>Ruta 13 - Anillo Periférico</option>
-                <option>Ruta 14 - Valle de Ángeles</option>
-                <option>Ruta 15 - Santa Ana (Desvío)</option>
-                <option>Ninguna ruta pasa cerca de mi colonia</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="jornada">Jornada principal de estudio *</label>
-              <select id="jornada" required>
-                <option value="Mañana">Mañana (6:00 a.m. – 12:00 m.)</option>
-                <option value="Tarde">Tarde (12:00 m. – 5:00 p.m.)</option>
-                <option value="Noche">Noche (5:00 p.m. – 9:00 p.m.)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="caminata">Tiempo aproximado caminando a la parada</label>
-              <select id="caminata">
-                <option>Menos de 15 minutos</option>
-                <option>Entre 15 y 30 minutos</option>
-                <option>Más de 30 minutos</option>
-                <option>No tengo acceso cercano</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="comentario">Sugerencia de nueva parada, desvío o comentario del visor</label>
-            <textarea id="comentario" placeholder="Contanos si hace falta una parada en algún punto específico o qué te pareció el mapa..."></textarea>
-          </div>
-
-          <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
-            Enviar Respuesta
-          </button>
-
-          <div id="msgExito" class="alert-success">
-            ✅ ¡Gracias por tu aporte! Tu respuesta ha sido registrada localmente. (Consejo para el administrador: conectá este formulario a Google Forms o SheetDB para almacenar todas las respuestas en la nube).
-          </div>
-        </form>
-      </div>
-    </div>
-  </section>
-
-  <!-- PIE DE PÁGINA -->
-  <footer>
-    <div class="footer-inner">
-      <div>
-        <strong>Proyecto de Análisis Espacial · Transporte Universitario UNAH</strong><br />
-        Desarrollado por José Antonio Anduray Bonilla · Tegucigalpa, M.D.C., Honduras (2026)
-      </div>
-      <div>
-        Cartografía base: <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> &amp;
-        <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> ·
-        Código en <a href="https://github.com/andurayb10/Mapa_UNAH" target="_blank" rel="noopener">GitHub</a>
-      </div>
-    </div>
-  </footer>
-
-  <script>
-    function filtrarTabla() {
-      const filtro = document.getElementById('buscarRuta').value.toLowerCase();
-      const filas = document.querySelectorAll('#tablaRutas tbody tr');
-      filas.forEach(fila => {
-        const texto = fila.textContent.toLowerCase();
-        fila.style.display = texto.includes(filtro) ? '' : 'none';
-      });
-    }
-
-    function enviarEncuesta(e) {
-      e.preventDefault();
-      const datos = {
-        colonia: document.getElementById('colonia').value,
-        ruta: document.getElementById('rutaUso').value,
-        jornada: document.getElementById('jornada').value,
-        caminata: document.getElementById('caminata').value,
-        comentario: document.getElementById('comentario').value,
-        fecha: new Date().toISOString()
-      };
-      const prev = JSON.parse(localStorage.getItem('encuestas_unah') || '[]');
-      prev.push(datos);
-      localStorage.setItem('encuestas_unah', JSON.stringify(prev));
-      document.getElementById('msgExito').style.display = 'block';
-      document.getElementById('formMovilidad').reset();
-    }
-  </script>
-</body>
-</html>
+    <div class="survey-grid
