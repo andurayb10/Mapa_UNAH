@@ -1,157 +1,75 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transporte UNAH - Mi Bienestar</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+:root{--az:#003366;--do:#FFCC00;--bd:#dee2e6;--mut:#7f8c8d}
+html,body{height:100%;margin:0}
+body{font:15px/1.45 Lato,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#212529;background:#fff;overflow:hidden}
+#app{display:grid;grid-template-columns:250px 1fr;height:100%}
+aside{background:#f8f9fa;border-right:1px solid var(--bd);padding:16px;overflow:auto}
+aside h1{font-size:1.15rem;margin:0 0 14px;font-weight:700}
+aside label.t{display:block;font-weight:700;margin:0 0 4px}
+aside select{width:100%;padding:6px 8px;border:1px solid var(--bd);border-radius:4px;background:#fff;font:inherit}
+aside hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
+.o{display:block;margin:3px 0;cursor:pointer}.o input{margin-right:6px}
+.ht{font-size:.85rem;color:var(--mut)}
+main{display:grid;grid-template-rows:1fr 22%;min-height:0;min-width:0}
+.card{margin:10px;border:1px solid var(--bd);border-radius:4px;background:#fff;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.card h2{margin:0;background:var(--az);color:#fff;font-size:1rem;padding:8px 12px}
+#mw{flex:1;position:relative;min-height:0}#map{position:absolute;inset:0}
+#lg{position:absolute;left:10px;bottom:28px;background:#fff;border:1px solid var(--bd);border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.25);padding:6px 10px;font-size:.8rem;display:none;z-index:2}
+#lg i{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-2px;border:1px solid #0004}
+.maplibregl-popup-content{padding:0;border-radius:4px;overflow:hidden;font-family:inherit;min-width:200px}
+.maplibregl-popup-close-button{color:#fff;font-size:18px}
+.tpc .maplibregl-popup-content{padding:3px 8px;min-width:0;font-size:.8rem}
+.ph{background:var(--az);color:#fff;padding:5px;font-weight:700;text-align:center}
+.pb{padding:10px}.pg{background:var(--do);height:3px}
+.info{overflow:auto;padding:8px 15px;border-top:1px solid var(--bd);background:#fcfcfc}
+.cards{display:flex;flex-wrap:wrap;gap:10px}
+.mini,.wide{background:#fff;border:1px solid var(--bd);border-radius:4px;box-shadow:0 2px 4px rgba(0,0,0,.05)}
+.mini{flex:1 1 180px;border-top:4px solid var(--az);padding:10px}
+.wide{flex:1 0 100%;border-top:4px solid var(--do);padding:12px}
+.lab{font-size:.72rem;color:var(--mut);font-weight:700;text-transform:uppercase;margin-bottom:4px}
+.val{font-size:1.12rem;font-weight:800;color:var(--az)}
+.wide .lab{color:var(--az);border-bottom:2px solid var(--do)}.wide .lab span{font-weight:400;color:#666}
+.cl{max-height:130px;overflow:auto;column-count:4;column-gap:18px;padding:5px}
+.ci{font-size:.78rem;margin-bottom:3px;color:#444;break-inside:avoid}
+@media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:auto 1fr}aside{max-height:36%;border-right:0;border-bottom:1px solid var(--bd)}main{grid-template-rows:1fr 32%}.cl{column-count:2}}
+</style></head><body>
+<div id="app">
+<aside>
+<h1>Transporte UNAH - Mi Bienestar</h1>
+<label class="t" for="ruta">Seleccionar Ruta:</label><select id="ruta"></select>
+<hr>
+<label class="o"><input type="checkbox" id="col" checked>Mostrar Barrios y Colonias</label>
+<label class="o"><input type="checkbox" id="pa" checked>Mostrar paradas</label>
+<hr>
+<label class="t">Fondo de Mapa:</label>
+<label class="o"><input type="radio" name="bm" value="positron" checked>OpenFreeMap Positron</label>
+<label class="o"><input type="radio" name="bm" value="liberty">OpenFreeMap Liberty</label>
+<label class="o"><input type="radio" name="bm" value="bright">OpenFreeMap Bright</label>
+<hr>
+<label class="t">Isócronas a pie:</label>
+<label class="o"><input type="radio" name="iso" value="" checked>Ninguna</label>
+<label class="o"><input type="radio" name="iso" value="15">15 minutos</label>
+<label class="o"><input type="radio" name="iso" value="30">30 minutos</label>
+<label class="o"><input type="radio" name="iso" value="60">60 minutos</label>
+<label class="o"><input type="radio" name="iso" value="all">Todas (acumuladas)</label>
+<hr>
+<p class="ht">Visualización interactiva de las rutas de transporte universitario y su cobertura territorial.</p>
+</aside>
+<main>
+<div class="card"><h2>Mapa de Rutas - Sistema de Transporte Universitario</h2>
+<div id="mw"><div id="map"></div><div id="lg"></div></div></div>
+<div class="info"><div id="cards" class="cards"></div></div>
+</main></div>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
-(function() {
-  const initBusAnimation = setInterval(() => {
-    const mapInstance =
-      (typeof map !== 'undefined' && map) ||
-      (typeof visor !== 'undefined' && visor) ||
-      (typeof m !== 'undefined' && m) ||
-      null;
-
-    const selectEl = document.querySelector('select');
-    if (!selectEl || !mapInstance || !mapInstance.getCanvas) return;
-
-    clearInterval(initBusAnimation);
-
-    const el = document.createElement('div');
-    el.className = 'pum-bus-marker';
-    el.innerHTML = '<div class="pum-bus-window"></div><div class="pum-bus-window"></div><div class="pum-bus-front"></div>';
-
-    let busMarker = null;
-    let animFrameId = null;
-
-    function stopBus() {
-      if (animFrameId) cancelAnimationFrame(animFrameId);
-      animFrameId = null;
-      if (busMarker) {
-        busMarker.remove();
-        busMarker = null;
-      }
-    }
-
-    function getBearing(p1, p2) {
-      const toRad = d => d * Math.PI / 180;
-      const toDeg = r => r * 180 / Math.PI;
-      const dLon = toRad(p2[0] - p1[0]);
-      const lat1 = toRad(p1[1]);
-      const lat2 = toRad(p2[1]);
-      const y = Math.sin(dLon) * Math.cos(lat2);
-      const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
-      return (toDeg(Math.atan2(y, x)) + 360) % 360;
-    }
-
-    function extractLongestLine(geom) {
-      if (!geom) return null;
-      if (geom.type === 'LineString') return geom.coordinates;
-      if (geom.type === 'MultiLineString') {
-        return geom.coordinates.reduce((best, curr) => curr.length > best.length ? curr : best, []);
-      }
-      return null;
-    }
-
-    function findRouteCoords() {
-      const style = mapInstance.getStyle();
-      if (!style || !style.layers) return null;
-
-      // 1. Buscar en capas de línea renderizadas actualmente
-      const lineLayerIds = style.layers
-        .filter(l => l.type === 'line' && !l.id.toLowerCase().includes('isocrona'))
-        .map(l => l.id);
-
-      if (lineLayerIds.length) {
-        const rendered = mapInstance.queryRenderedFeatures({ layers: lineLayerIds });
-        const lineFeats = rendered.filter(f =>
-          f.geometry && (f.geometry.type === 'LineString' || f.geometry.type === 'MultiLineString')
-        );
-        if (lineFeats.length) {
-          const longest = lineFeats
-            .map(f => extractLongestLine(f.geometry))
-            .filter(Boolean)
-            .sort((a, b) => b.length - a.length)[0];
-          if (longest && longest.length >= 2) return longest;
-        }
-      }
-
-      // 2. Respaldo en fuentes GeoJSON
-      if (style.sources) {
-        for (const sourceId of Object.keys(style.sources)) {
-          const src = mapInstance.getSource(sourceId);
-          if (src && src._data && Array.isArray(src._data.features)) {
-            const lineFeats = src._data.features.filter(f =>
-              f.geometry && (f.geometry.type === 'LineString' || f.geometry.type === 'MultiLineString')
-            );
-            if (lineFeats.length) {
-              const longest = lineFeats
-                .map(f => extractLongestLine(f.geometry))
-                .filter(Boolean)
-                .sort((a, b) => b.length - a.length)[0];
-              if (longest && longest.length >= 2) return longest;
-            }
-          }
-        }
-      }
-      return null;
-    }
-
-    function startBusForSelectedRoute() {
-      stopBus();
-      const val = (selectEl.value || '').trim().toLowerCase();
-      const label = (selectEl.options[selectEl.selectedIndex]?.text || '').trim().toLowerCase();
-      if (!val || val === 'all' || val === 'todas' || label.includes('completa') || label.includes('todas')) {
-        return;
-      }
-
-      setTimeout(() => {
-        const routeCoords = findRouteCoords();
-        if (!routeCoords || routeCoords.length < 2) return;
-
-        const dists = [0];
-        let totalDist = 0;
-        for (let i = 1; i < routeCoords.length; i++) {
-          const dx = routeCoords[i][0] - routeCoords[i - 1][0];
-          const dy = routeCoords[i][1] - routeCoords[i - 1][1];
-          totalDist += Math.hypot(dx, dy);
-          dists.push(totalDist);
-        }
-        if (totalDist === 0) return;
-
-        busMarker = new maplibregl.Marker({ element: el, rotationAlignment: 'map' })
-          .setLngLat(routeCoords[0])
-          .addTo(mapInstance);
-
-        const durationMs = 15000;
-        let startTime = null;
-
-        function animate(now) {
-          if (!startTime) startTime = now;
-          const progress = ((now - startTime) % durationMs) / durationMs;
-          const targetDist = progress * totalDist;
-
-          let idx = 1;
-          while (idx < dists.length - 1 && dists[idx] < targetDist) {
-            idx++;
-          }
-
-          const segStart = dists[idx - 1];
-          const segEnd = dists[idx];
-          const segLen = segEnd - segStart || 1;
-          const t = (targetDist - segStart) / segLen;
-
-          const p1 = routeCoords[idx - 1];
-          const p2 = routeCoords[idx];
-          const lng = p1[0] + (p2[0] - p1[0]) * t;
-          const lat = p1[1] + (p2[1] - p1[1]) * t;
-          const bearing = getBearing(p1, p2) - 90;
-
-          if (busMarker) {
-            busMarker.setLngLat([lng, lat]);
-            busMarker.setRotation(bearing);
-          }
-
-          animFrameId = requestAnimationFrame(animate);
-        }
-
-    selectEl.addEventListener('change', startBusForSelectedRoute);
-  }, 300);
-})();
+@@ -137,4 +137,175 @@
+ const r=map.queryRenderedFeatures([[e.point.x-6,e.point.y-6],[e.point.x+6,e.point.y+6]],{layers:['r']})[0];if(!r)return;const d=r.properties;
+ tp.remove();new maplibregl.Popup({offset:8}).setLngLat(e.lngLat).setHTML('<div class="ph">Ruta '+esc(d.r)+'</div><div class="pb"><b>Nombre:</b> '+esc(d.n)+'<br><b>Distancia:</b> '+(+d.km).toFixed(2)+' Km<br><b>Colonias:</b> '+d.nc+'<br></div><div class="pg"></div>').addTo(map)});
+upd(false);
 </script></body></html>
-
