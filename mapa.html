@@ -18,11 +18,8 @@
 
     let busMarker = null;
     let animFrameId = null;
-    let retryTimer = null;
 
     function stopBus() {
-      if (retryTimer) clearTimeout(retryTimer);
-      retryTimer = null;
       if (animFrameId) cancelAnimationFrame(animFrameId);
       animFrameId = null;
       if (busMarker) {
@@ -42,182 +39,60 @@
       return (toDeg(Math.atan2(y, x)) + 360) % 360;
     }
 
-    function flattenLineCoords(geom) {
-      const parts = [];
-      if (!geom) return parts;
-      if (geom.type === 'LineString' && Array.isArray(geom.coordinates)) {
-        parts.push(geom.coordinates);
-      } else if (geom.type === 'MultiLineString' && Array.isArray(geom.coordinates)) {
-        geom.coordinates.forEach(line => {
-          if (Array.isArray(line) && line.length >= 2) parts.push(line);
-        });
+    function extractLongestLine(geom) {
+      if (!geom) return null;
+      if (geom.type === 'LineString') return geom.coordinates;
+      if (geom.type === 'MultiLineString') {
+        return geom.coordinates.reduce((best, curr) => curr.length > best.length ? curr : best, []);
       }
-      return parts;
-    }
-
-    function mergeLinesIntoPath(lines) {
-      if (!lines || !lines.length) return [];
-      // Ordenar de mayor a menor longitud de puntos
-      const remaining = lines
-        .filter(l => Array.isArray(l) && l.length >= 2)
-        .map(l => l.slice());
-
-      if (!remaining.length) return [];
-
-      let merged = remaining.shift();
-
-      while (remaining.length > 0) {
-        const endPt = merged[merged.length - 1];
-        const startPt = merged[0];
-
-        let bestIdx = -1;
-        let bestDist = Infinity;
-        let reverseLine = false;
-        let prependLine = false;
-
-        for (let i = 0; i < remaining.length; i++) {
-          const cand = remaining[i];
-          const cStart = cand[0];
-          const cEnd = cand[cand.length - 1];
-
-          const dEndToStart = Math.hypot(endPt[0] - cStart[0], endPt[1] - cStart[1]);
-          const dEndToEnd = Math.hypot(endPt[0] - cEnd[0], endPt[1] - cEnd[1]);
-          const dStartToEnd = Math.hypot(startPt[0] - cEnd[0], startPt[1] - cEnd[1]);
-          const dStartToStart = Math.hypot(startPt[0] - cStart[0], startPt[1] - cStart[1]);
-
-          if (dEndToStart < bestDist) {
-            bestDist = dEndToStart; bestIdx = i; reverseLine = false; prependLine = false;
-          }
-          if (dEndToEnd < bestDist) {
-            bestDist = dEndToEnd; bestIdx = i; reverseLine = true; prependLine = false;
-          }
-          if (dStartToEnd < bestDist) {
-            bestDist = dStartToEnd; bestIdx = i; reverseLine = false; prependLine = true;
-          }
-          if (dStartToStart < bestDist) {
-            bestDist = dStartToStart; bestIdx = i; reverseLine = true; prependLine = true;
-          }
-        }
-
-        if (bestIdx === -1) break;
-        let nextLine = remaining.splice(bestIdx, 1)[0];
-        if (reverseLine) nextLine = nextLine.reverse();
-
-        if (prependLine) {
-          merged = nextLine.concat(merged);
-        } else {
-          merged = merged.concat(nextLine);
-        }
-      }
-
-      return merged;
+      return null;
     }
 
     function findRouteCoords() {
       const style = mapInstance.getStyle();
-      if (!style) return null;
+      if (!style || !style.layers) return null;
 
-      const allLines = [];
+      // 1. Buscar en capas de línea renderizadas actualmente
+      const lineLayerIds = style.layers
+        .filter(l => l.type === 'line' && !l.id.toLowerCase().includes('isocrona'))
+        .map(l => l.id);
 
-      // 1. Intentar leer features renderizadas en capas de línea
-      if (style.layers) {
-        const lineLayerIds = style.layers
-          .filter(l => l.type === 'line' && !l.id.toLowerCase().includes('isocrona') && !l.id.toLowerCase().includes('buffer'))
-          .map(l => l.id);
-
-        if (lineLayerIds.length) {
-          const rendered = mapInstance.queryRenderedFeatures({ layers: lineLayerIds });
-          rendered.forEach(f => {
-            flattenLineCoords(f.geometry).forEach(coords => allLines.push(coords));
-          });
+      if (lineLayerIds.length) {
+        const rendered = mapInstance.queryRenderedFeatures({ layers: lineLayerIds });
+        const lineFeats = rendered.filter(f =>
+          f.geometry && (f.geometry.type === 'LineString' || f.geometry.type === 'MultiLineString')
+        );
+        if (lineFeats.length) {
+          const longest = lineFeats
+            .map(f => extractLongestLine(f.geometry))
+            .filter(Boolean)
+            .sort((a, b) => b.length - a.length)[0];
+          if (longest && longest.length >= 2) return longest;
         }
       }
 
-     // 2. Si no hay suficientes puntos en pantalla, buscar en las fuentes GeoJSON
-      if (!allLines.length && style.sources) {
-        const val = (selectEl.value || '').trim().toLowerCase();
-        const label = (selectEl.options[selectEl.selectedIndex]?.text || '').trim().toLowerCase();
-        const tokens = label
-          .split(/[-–—|]/)
-          .map(t => t.replace(/ruta/gi, '').trim())
-          .filter(t => t.length >= 3);
-
+      // 2. Respaldo en fuentes GeoJSON
+      if (style.sources) {
         for (const sourceId of Object.keys(style.sources)) {
           const src = mapInstance.getSource(sourceId);
           if (src && src._data && Array.isArray(src._data.features)) {
-            const matchedFeats = src._data.features.filter(f => {
-              if (!f.geometry || (f.geometry.type !== 'LineString' && f.geometry.type !== 'MultiLineString')) {
-                return false;
-              }
-              const propsStr = JSON.stringify(f.properties || {}).toLowerCase();
-              return (val && propsStr.includes(val)) || tokens.some(tok => propsStr.includes(tok));
-            });
-
-            matchedFeats.forEach(f => {
-              flattenLineCoords(f.geometry).forEach(coords => allLines.push(coords));
-            });
-
-            if (allLines.length) break;
+            const lineFeats = src._data.features.filter(f =>
+              f.geometry && (f.geometry.type === 'LineString' || f.geometry.type === 'MultiLineString')
+            );
+            if (lineFeats.length) {
+              const longest = lineFeats
+                .map(f => extractLongestLine(f.geometry))
+                .filter(Boolean)
+                .sort((a, b) => b.length - a.length)[0];
+              if (longest && longest.length >= 2) return longest;
+            }
           }
         }
       }
-
-      const mergedCoords = mergeLinesIntoPath(allLines);
-      return mergedCoords.length >= 2 ? mergedCoords : null;
+      return null;
     }
 
-    function launchAnimation(routeCoords) {
-      const dists = [0];
-      let totalDist = 0;
-      for (let i = 1; i < routeCoords.length; i++) {
-        const d = Math.hypot(routeCoords[i][0] - routeCoords[i - 1][0], routeCoords[i][1] - routeCoords[i - 1][1]);
-        if (d > 0) {
-          totalDist += d;
-          dists.push(totalDist);
-        }
-      }
-      if (totalDist === 0 || dists.length < 2) return;
-
-      busMarker = new maplibregl.Marker({ element: el, rotationAlignment: 'map' })
-        .setLngLat(routeCoords[0])
-        .addTo(mapInstance);
-
-      const durationMs = 16000;
-      let startTime = null;
-
-      function animate(now) {
-        if (!startTime) startTime = now;
-        const progress = ((now - startTime) % durationMs) / durationMs;
-        const targetDist = progress * totalDist;
-
-        let idx = 1;
-        while (idx < dists.length - 1 && dists[idx] < targetDist) {
-          idx++;
-        }
-
-        const p1 = routeCoords[Math.min(idx - 1, routeCoords.length - 2)];
-        const p2 = routeCoords[Math.min(idx, routeCoords.length - 1)];
-        const segStart = dists[idx - 1] || 0;
-        const segEnd = dists[idx] || segStart + 1;
-        const segLen = Math.max(segEnd - segStart, 1e-9);
-        const t = Math.max(0, Math.min(1, (targetDist - segStart) / segLen));
-
-        const lng = p1[0] + (p2[0] - p1[0]) * t;
-        const lat = p1[1] + (p2[1] - p1[1]) * t;
-        const bearing = getBearing(p1, p2) - 90;
-
-        if (busMarker) {
-          busMarker.setLngLat([lng, lat]);
-          busMarker.setRotation(bearing);
-        }
-
-        animFrameId = requestAnimationFrame(animate);
-      }
-
-      animFrameId = requestAnimationFrame(animate);
-    }
-
-    function startBusForSelectedRoute(attempt = 1) {
+    function startBusForSelectedRoute() {
       stopBus();
       const val = (selectEl.value || '').trim().toLowerCase();
       const label = (selectEl.options[selectEl.selectedIndex]?.text || '').trim().toLowerCase();
@@ -225,20 +100,61 @@
         return;
       }
 
-      const delay = attempt === 1 ? 450 : 700;
-      retryTimer = setTimeout(() => {
+      setTimeout(() => {
         const routeCoords = findRouteCoords();
-        if (routeCoords && routeCoords.length >= 2) {
-          launchAnimation(routeCoords);
-        } else if (attempt < 3) {
-          startBusForSelectedRoute(attempt + 1);
+        if (!routeCoords || routeCoords.length < 2) return;
+
+        const dists = [0];
+        let totalDist = 0;
+        for (let i = 1; i < routeCoords.length; i++) {
+          const dx = routeCoords[i][0] - routeCoords[i - 1][0];
+          const dy = routeCoords[i][1] - routeCoords[i - 1][1];
+          totalDist += Math.hypot(dx, dy);
+          dists.push(totalDist);
         }
-      }, delay);
+        if (totalDist === 0) return;
+
+        busMarker = new maplibregl.Marker({ element: el, rotationAlignment: 'map' })
+          .setLngLat(routeCoords[0])
+          .addTo(mapInstance);
+
+        const durationMs = 15000;
+        let startTime = null;
+
+        function animate(now) {
+          if (!startTime) startTime = now;
+          const progress = ((now - startTime) % durationMs) / durationMs;
+          const targetDist = progress * totalDist;
+
+          let idx = 1;
+          while (idx < dists.length - 1 && dists[idx] < targetDist) {
+            idx++;
+          }
+
+          const segStart = dists[idx - 1];
+          const segEnd = dists[idx];
+          const segLen = segEnd - segStart || 1;
+          const t = (targetDist - segStart) / segLen;
+
+          const p1 = routeCoords[idx - 1];
+          const p2 = routeCoords[idx];
+          const lng = p1[0] + (p2[0] - p1[0]) * t;
+          const lat = p1[1] + (p2[1] - p1[1]) * t;
+          const bearing = getBearing(p1, p2) - 90;
+
+          if (busMarker) {
+            busMarker.setLngLat([lng, lat]);
+            busMarker.setRotation(bearing);
+          }
+
+          animFrameId = requestAnimationFrame(animate);
+        }
+
+        animFrameId = requestAnimationFrame(animate);
+      }, 450);
     }
 
-    selectEl.addEventListener('change', () => startBusForSelectedRoute(1));
+    selectEl.addEventListener('change', startBusForSelectedRoute);
   }, 300);
 })();
 </script>
-</body>
-</html>
