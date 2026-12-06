@@ -218,29 +218,28 @@
         animFrameId = requestAnimationFrame(animate);
       }
 
-      animFrameId = requestAnimationFrame(animate);
-    }
+      function startBusForSelectedRoute(attempt = 1) {
+        stopBus();
+        const val = (selectEl.value || '').trim().toLowerCase();
+        const label = (selectEl.options[selectEl.selectedIndex]?.text || '').trim().toLowerCase();
+        if (!val || val === 'all' || val === 'todas' || label.includes('completa') || label.includes('todas')) {
+          return;
+        }
 
-    function startBusForSelectedRoute(attempt = 1) {
-      stopBus();
-      const val = (selectEl.value || '').trim().toLowerCase();
-      const label = (selectEl.options[selectEl.selectedIndex]?.text || '').trim().toLowerCase();
-      if (!val || val === 'all' || val === 'todas' || label.includes('completa') || label.includes('todas')) {
-        return;
+        const delay = attempt === 1 ? 450 : 700;
+        retryTimer = setTimeout(() => {
+          const routeCoords = findRouteCoords();
+          if (routeCoords && routeCoords.length >= 2) {
+            launchAnimation(routeCoords);
+          } else if (attempt < 3) {
+            startBusForSelectedRoute(attempt + 1);
+          }
+        }, delay);
       }
 
-      const delay = attempt === 1 ? 450 : 700;
-      retryTimer = setTimeout(() => {
-        const routeCoords = findRouteCoords();
-        if (routeCoords && routeCoords.length >= 2) {
-          launchAnimation(routeCoords);
-        } else if (attempt < 3) {
-          startBusForSelectedRoute(attempt + 1);
-        }
-      }, delay);
-    }
-
-    selectEl.addEventListener('change', () => startBusForSelectedRoute(1));
-  }, 300);
-})();
+      selectEl.addEventListener('change', () => startBusForSelectedRoute(1));
+    }, 300);
+  })();
 </script>
+</body>
+</html>
