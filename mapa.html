@@ -137,4 +137,175 @@ map.on('click',e=>{
  const r=map.queryRenderedFeatures([[e.point.x-6,e.point.y-6],[e.point.x+6,e.point.y+6]],{layers:['r']})[0];if(!r)return;const d=r.properties;
  tp.remove();new maplibregl.Popup({offset:8}).setLngLat(e.lngLat).setHTML('<div class="ph">Ruta '+esc(d.r)+'</div><div class="pb"><b>Nombre:</b> '+esc(d.n)+'<br><b>Distancia:</b> '+(+d.km).toFixed(2)+' Km<br><b>Colonias:</b> '+d.nc+'<br></div><div class="pg"></div>').addTo(map)});
 upd(false);
-</script></body></html>
+</script></body>
+<!-- ANIMACIÓN DEL BUSITO PUM RECORRIENDO LA RUTA SELECCIONADA -->
+<style>
+  .pum-bus-marker {
+    width: 36px;
+    height: 21px;
+    background: #ffffff;
+    border: 2.5px solid #0f2c59;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(15, 44, 89, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    padding: 0 3px;
+    position: relative;
+    pointer-events: none;
+    z-index: 20;
+  }
+  .pum-bus-marker::before {
+    content: "";
+    position: absolute;
+    top: -3px;
+    left: 6px;
+    right: 6px;
+    height: 3px;
+    background: #eab308;
+    border-radius: 2px;
+  }
+  .pum-bus-window {
+    width: 7px;
+    height: 7px;
+    background: #1d4ed8;
+    border-radius: 1.5px;
+  }
+  .pum-bus-front {
+    width: 5px;
+    height: 11px;
+    background: #eab308;
+    border-radius: 1px;
+  }
+</style>
+
+<script>
+(function() {
+  const initBusAnimation = setInterval(() => {
+    const selectEl = document.querySelector('select');
+    const mapCanvas = document.querySelector('.maplibregl-canvas');
+    if (!selectEl || !mapCanvas || typeof map === 'undefined') return;
+
+    clearInterval(initBusAnimation);
+
+    const el = document.createElement('div');
+    el.className = 'pum-bus-marker';
+    el.innerHTML = '<div class="pum-bus-window"></div><div class="pum-bus-window"></div><div class="pum-bus-front"></div>';
+
+    let busMarker = null;
+    let animFrameId = null;
+
+    function stopBus() {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = null;
+      if (busMarker) {
+        busMarker.remove();
+        busMarker = null;
+      }
+    }
+
+    function getBearing(p1, p2) {
+      const toRad = d => d * Math.PI / 180;
+      const toDeg = r => r * 180 / Math.PI;
+      const dLon = toRad(p2[0] - p1[0]);
+      const lat1 = toRad(p1[1]);
+      const lat2 = toRad(p2[1]);
+      const y = Math.sin(dLon) * Math.cos(lat2);
+      const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+      return (toDeg(Math.atan2(y, x)) + 360) % 360;
+    }
+
+    function startBusForSelectedRoute() {
+      stopBus();
+      const val = selectEl.value;
+      if (!val || val.toLowerCase().includes('completa') || val === 'all' || val === '0') return;
+
+      setTimeout(() => {
+        const style = map.getStyle();
+        if (!style || !style.sources) return;
+
+        let routeCoords = null;
+        const selectedText = selectEl.options[selectEl.selectedIndex].text.toLowerCase();
+
+        for (const sourceId of Object.keys(style.sources)) {
+          const src = map.getSource(sourceId);
+          if (src && src._data && src._data.features) {
+            const features = src._data.features.filter(f =>
+              f.geometry && (f.geometry.type === 'LineString' || f.geometry.type === 'MultiLineString')
+            );
+            if (!features.length) continue;
+
+            let match = features.find(f => {
+              const propsStr = JSON.stringify(f.properties || {}).toLowerCase();
+              return propsStr.includes(val.toLowerCase()) ||
+                     selectedText.split('-').some(part => part.trim().length > 2 && propsStr.includes(part.trim()));
+            });
+
+            if (!match && features.length === 1) match = features[0];
+
+            if (match) {
+              routeCoords = match.geometry.type === 'LineString'
+                ? match.geometry.coordinates
+                : match.geometry.coordinates.reduce((a, b) => a.length > b.length ? a : b, []);
+              break;
+            }
+          }
+        }
+
+        if (!routeCoords || routeCoords.length < 2) return;
+
+        const dists = [0];
+        let totalDist = 0;
+        for (let i = 1; i < routeCoords.length; i++) {
+          const dx = routeCoords[i][0] - routeCoords[i - 1][0];
+          const dy = routeCoords[i][1] - routeCoords[i - 1][1];
+          totalDist += Math.hypot(dx, dy);
+          dists.push(totalDist);
+        }
+        if (totalDist === 0) return;
+
+        busMarker = new maplibregl.Marker({ element: el, rotationAlignment: 'map' })
+          .setLngLat(routeCoords[0])
+          .addTo(map);
+
+        const durationMs = 15000;
+        let startTime = null;
+
+        function animate(now) {
+          if (!startTime) startTime = now;
+          const progress = ((now - startTime) % durationMs) / durationMs;
+          const targetDist = progress * totalDist;
+
+          let idx = 1;
+          while (idx < dists.length - 1 && dists[idx] < targetDist) {
+            idx++;
+          }
+
+          const segStart = dists[idx - 1];
+          const segEnd = dists[idx];
+          const segLen = segEnd - segStart || 1;
+          const t = (targetDist - segStart) / segLen;
+
+          const p1 = routeCoords[idx - 1];
+          const p2 = routeCoords[idx];
+          const lng = p1[0] + (p2[0] - p1[0]) * t;
+          const lat = p1[1] + (p2[1] - p1[1]) * t;
+
+          const bearing = getBearing(p1, p2) - 90;
+
+          if (busMarker) {
+            busMarker.setLngLat([lng, lat]);
+            busMarker.setRotation(bearing);
+          }
+
+          animFrameId = requestAnimationFrame(animate);
+        }
+
+        animFrameId = requestAnimationFrame(animate);
+      }, 250);
+    }
+
+    selectEl.addEventListener('change', startBusForSelectedRoute);
+  }, 300);
+})();
+</script></html>
