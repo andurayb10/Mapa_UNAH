@@ -133,7 +133,7 @@
         }
       }
 
-      // 2. Si no hay suficientes puntos en pantalla, buscar en las fuentes GeoJSON
+     // 2. Si no hay suficientes puntos en pantalla, buscar en las fuentes GeoJSON
       if (!allLines.length && style.sources) {
         const val = (selectEl.value || '').trim().toLowerCase();
         const label = (selectEl.options[selectEl.selectedIndex]?.text || '').trim().toLowerCase();
@@ -150,8 +150,7 @@
                 return false;
               }
               const propsStr = JSON.stringify(f.properties || {}).toLowerCase();
-              if (val && propsStr.includes(val)) return true;
-              return tokens.some(tok => propsStr.includes(tok));
+              return (val && propsStr.includes(val)) || tokens.some(tok => propsStr.includes(tok));
             });
 
             matchedFeats.forEach(f => {
@@ -171,9 +170,7 @@
       const dists = [0];
       let totalDist = 0;
       for (let i = 1; i < routeCoords.length; i++) {
-        const dx = routeCoords[i][0] - routeCoords[i - 1][0];
-        const dy = routeCoords[i][1] - routeCoords[i - 1][1];
-        const d = Math.hypot(dx, dy);
+        const d = Math.hypot(routeCoords[i][0] - routeCoords[i - 1][0], routeCoords[i][1] - routeCoords[i - 1][1]);
         if (d > 0) {
           totalDist += d;
           dists.push(totalDist);
@@ -200,7 +197,6 @@
 
         const p1 = routeCoords[Math.min(idx - 1, routeCoords.length - 2)];
         const p2 = routeCoords[Math.min(idx, routeCoords.length - 1)];
-
         const segStart = dists[idx - 1] || 0;
         const segEnd = dists[idx] || segStart + 1;
         const segLen = Math.max(segEnd - segStart, 1e-9);
@@ -218,28 +214,31 @@
         animFrameId = requestAnimationFrame(animate);
       }
 
-      function startBusForSelectedRoute(attempt = 1) {
-        stopBus();
-        const val = (selectEl.value || '').trim().toLowerCase();
-        const label = (selectEl.options[selectEl.selectedIndex]?.text || '').trim().toLowerCase();
-        if (!val || val === 'all' || val === 'todas' || label.includes('completa') || label.includes('todas')) {
-          return;
-        }
+      animFrameId = requestAnimationFrame(animate);
+    }
 
-        const delay = attempt === 1 ? 450 : 700;
-        retryTimer = setTimeout(() => {
-          const routeCoords = findRouteCoords();
-          if (routeCoords && routeCoords.length >= 2) {
-            launchAnimation(routeCoords);
-          } else if (attempt < 3) {
-            startBusForSelectedRoute(attempt + 1);
-          }
-        }, delay);
+    function startBusForSelectedRoute(attempt = 1) {
+      stopBus();
+      const val = (selectEl.value || '').trim().toLowerCase();
+      const label = (selectEl.options[selectEl.selectedIndex]?.text || '').trim().toLowerCase();
+      if (!val || val === 'all' || val === 'todas' || label.includes('completa') || label.includes('todas')) {
+        return;
       }
 
-     selectEl.addEventListener('change', () => startBusForSelectedRoute(1));
-    }, 300);
-  })();
+      const delay = attempt === 1 ? 450 : 700;
+      retryTimer = setTimeout(() => {
+        const routeCoords = findRouteCoords();
+        if (routeCoords && routeCoords.length >= 2) {
+          launchAnimation(routeCoords);
+        } else if (attempt < 3) {
+          startBusForSelectedRoute(attempt + 1);
+        }
+      }, delay);
+    }
+
+    selectEl.addEventListener('change', () => startBusForSelectedRoute(1));
+  }, 300);
+})();
 </script>
 </body>
 </html>
