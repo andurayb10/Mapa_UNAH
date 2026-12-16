@@ -37,7 +37,7 @@ main{display:grid;grid-template-rows:1fr 22%;min-height:0;min-width:0}
 .wide .lab{color:var(--az);border-bottom:2px solid var(--do)}.wide .lab span{font-weight:400;color:#666}
 .cl{max-height:130px;overflow:auto;column-count:4;column-gap:18px;padding:5px}
 .ci{font-size:.78rem;margin-bottom:3px;color:#444;break-inside:avoid}
-@media (max-width: 768px) and (pointer: coarse) {
+@media (max-width: 768px) and (not (any-pointer: fine)) {
   html, body {
     height: auto;
     min-height: 100dvh;
