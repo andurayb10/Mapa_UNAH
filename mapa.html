@@ -37,35 +37,6 @@ main{display:grid;grid-template-rows:1fr 22%;min-height:0;min-width:0}
 .wide .lab{color:var(--az);border-bottom:2px solid var(--do)}.wide .lab span{font-weight:400;color:#666}
 .cl{max-height:130px;overflow:auto;column-count:4;column-gap:18px;padding:5px}
 .ci{font-size:.78rem;margin-bottom:3px;color:#444;break-inside:avoid}
-@media (max-width: 768px) and (not (any-pointer: fine)) {
-  html, body {
-    height: auto;
-    min-height: 100dvh;
-    overflow-y: auto;
-  }
-  #app {
-    height: auto;
-    min-height: 100dvh;
-    grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(55dvh, 1fr) auto;
-  }
-  aside {
-    max-height: 36dvh;
-    border-right: none;
-    border-bottom: 1px solid var(--bd);
-  }
-  main {
-    display: flex;
-    flex-direction: column;
-    min-height: 55dvh;
-  }
-  #mw {
-    flex: 1 1 auto;
-    min-height: 45dvh;
-  }
-  .cl {
-    column-count: 2;
-  }
   #app:fullscreen,
 #app:-webkit-full-screen {
   display: grid;
