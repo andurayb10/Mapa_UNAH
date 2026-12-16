@@ -38,7 +38,35 @@ main{display:grid;grid-template-rows:1fr 22%;min-height:0;min-width:0}
 .cl{max-height:130px;overflow:auto;column-count:4;column-gap:18px;padding:5px}
 .ci{font-size:.78rem;margin-bottom:3px;color:#444;break-inside:avoid}
 @media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:auto 1fr}aside{max-height:36%;border-right:0;border-bottom:1px solid var(--bd)}main{grid-template-rows:1fr 32%}.cl{column-count:2}}
-</style></head><body>
+  html, body {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+  }
+  #app {
+    height: auto;
+    min-height: 100dvh;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(55dvh, 1fr) auto;
+  }
+  aside {
+    max-height: 36dvh;
+    border-right: none;
+    border-bottom: 1px solid var(--bd);
+  }
+  main {
+    display: flex;
+    flex-direction: column;
+    min-height: 55dvh;
+  }
+  #mw {
+    flex: 1 1 auto;
+    min-height: 45dvh;
+  }
+  .cl {
+    column-count: 2;
+  }
+}</style></head><body>
 <div id="app">
 <aside>
 <h1>Transporte UNAH - Mi Bienestar</h1>
@@ -412,13 +440,20 @@ upd(false);
           launchAnimation(routeCoords);
         } else if (attempt < 3) {
           startBusForSelectedRoute(attempt + 1);
-        }
+        } 
       }, delay);
     }
 
     selectEl.addEventListener('change', () => startBusForSelectedRoute(1));
   }, 300);
-})();
+})(); window.addEventListener('resize', () => {
+  if (typeof map !== 'undefined' && map && typeof map.resize === 'function') {
+    map.resize();
+  }
+});
+window.addEventListener('error', (e) => {
+  console.error('Error en mapa.html:', e.message, 'en línea', e.lineno);
+});
 </script>
 </body>
 </html>
