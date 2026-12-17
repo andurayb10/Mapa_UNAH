@@ -96,6 +96,7 @@
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
+      white-space: nowrap;
     }
     .live-dot {
       width: 7px;
@@ -126,6 +127,7 @@
       font-size: 0.9rem;
       font-weight: 600;
       transition: color 0.2s;
+      white-space: nowrap;
     }
     nav a:not(.nav-cta):hover { color: var(--unah-gold); }
 
@@ -136,6 +138,7 @@
       border-radius: 6px;
       font-weight: 700 !important;
       transition: background 0.2s, transform 0.2s;
+      white-space: nowrap;
     }
     .nav-cta:hover {
       background: var(--unah-gold-bright);
@@ -153,7 +156,7 @@
       cursor: pointer;
     }
 
-    /* BLOQUE 1: HERO CLÁSICO */
+    /* BLOQUE 1: HERO */
     .hero {
       background: linear-gradient(135deg, var(--unah-blue-deep) 0%, var(--unah-blue) 100%);
       color: #fff;
@@ -383,6 +386,31 @@
       background: var(--unah-gold);
       color: var(--unah-blue-deep);
     }
+    .map3d-layers {
+      position: absolute;
+      top: 58px;
+      left: 14px;
+      z-index: 10;
+      background: rgba(7, 22, 48, 0.9);
+      color: #fff;
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      backdrop-filter: blur(6px);
+    }
+    .map3d-layers strong {
+      display: block;
+      color: #fde047;
+      margin-bottom: 0.4rem;
+    }
+    .map3d-layers label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 4px 0;
+      cursor: pointer;
+    }
     .map3d-legend {
       position: absolute;
       bottom: 18px;
@@ -582,6 +610,12 @@
     footer a { color: var(--unah-gold); text-decoration: none; }
     footer a:hover { text-decoration: underline; }
 
+    /* RESPONSIVE */
+    @media (max-width: 1100px) {
+      nav ul { gap: 0.9rem; }
+      nav a { font-size: 0.82rem; }
+      .nav-cta { padding: 0.45rem 0.75rem; }
+    }
     @media (max-width: 960px) {
       .hero-grid { grid-template-columns: 1fr; gap: 2rem; }
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
@@ -658,11 +692,8 @@
           <span class="tag-live"><span class="live-dot"></span> Flota en Movimiento</span>
         </div>
         <svg class="route-svg" viewBox="0 0 460 115" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- Corredor secundario Norte -->
           <path id="busRouteNorth" class="route-dash-slow" d="M 18 28 C 110 18, 220 55, 432 45" stroke="rgba(56, 189, 248, 0.55)" stroke-width="2.2" stroke-linecap="round"/>
-          <!-- Corredor secundario Sur -->
           <path id="busRouteSouth" class="route-dash-slow" d="M 28 96 C 140 92, 270 72, 432 45" stroke="rgba(250, 204, 21, 0.45)" stroke-width="2.2" stroke-linecap="round"/>
-          <!-- Corredor principal -->
           <path id="busRoutePath" class="route-dash" d="M 18 72 C 95 76, 135 32, 225 46 C 305 58, 345 34, 432 45" stroke="#eab308" stroke-width="3.5" stroke-linecap="round"/>
           
           <circle cx="18" cy="72" r="5" fill="#0f2c59" stroke="#eab308" stroke-width="2.5"/>
@@ -674,7 +705,6 @@
           <text x="380" y="26" fill="#fde047" font-size="10.5" font-weight="700" font-family="Inter, sans-serif">UNAH · CU</text>
           <text x="10" y="108" fill="#94a3b8" font-size="9.5" font-weight="600" font-family="Inter, sans-serif">Comayagüela / Colonias</text>
 
-          <!-- Bus 1 (Principal) -->
           <g>
             <rect x="-11" y="-7" width="22" height="14" rx="4" fill="#ffffff" stroke="#0f2c59" stroke-width="2"/>
             <rect x="-7" y="-4" width="6" height="5" rx="1" fill="#1d4ed8"/>
@@ -683,14 +713,12 @@
               <mpath href="#busRoutePath"/>
             </animateMotion>
           </g>
-          <!-- Bus 2 (Norte) -->
           <g>
             <rect x="-9" y="-5.5" width="18" height="11" rx="3" fill="#38bdf8" stroke="#071630" stroke-width="1.5"/>
             <animateMotion dur="9s" begin="1.2s" repeatCount="indefinite" rotate="auto">
               <mpath href="#busRouteNorth"/>
             </animateMotion>
           </g>
-          <!-- Bus 3 (Sur) -->
           <g>
             <rect x="-9" y="-5.5" width="18" height="11" rx="3" fill="#facc15" stroke="#071630" stroke-width="1.5"/>
             <animateMotion dur="8s" begin="0.5s" repeatCount="indefinite" rotate="auto">
@@ -734,14 +762,14 @@
     </div>
   </section>
 
-  <!-- NUEVO BLOQUE: VISUALIZACIÓN 3D Y ANIMACIÓN DE BUSES -->
+  <!-- VISUALIZACIÓN 3D Y ANIMACIÓN DE BUSES -->
   <section class="section-band bg-white" id="mapa-3d">
     <div class="container">
       <div class="section-head gsap-head">
         <div>
           <span class="section-tag">Exploración Volumétrica · MapLibre GL JS</span>
           <h2>Visualización 3D de Densidad Poblacional y Flota Animada</h2>
-          <p>Recorrido en perspectiva 3D sobre el Distrito Central con extrusión de densidad poblacional (hab/ha) y simulación en tiempo real de unidades convergiendo hacia Ciudad Universitaria.</p>
+          <p>Recorrido en perspectiva 3D sobre el Distrito Central con extrusión de densidad poblacional (hab/ha), número de rutas servidas, isócronas, paradas tentativas y animación de buses sobre las rutas.</p>
         </div>
       </div>
 
@@ -751,6 +779,15 @@
           <button class="map3d-btn active" id="btnToggleBuses" onclick="toggleBusAnim()">⏸ Pausar Buses</button>
           <button class="map3d-btn" id="btnOrbit" onclick="toggleOrbit()">🔄 Rotar Cámara</button>
           <button class="map3d-btn" onclick="resetCamera3D()">🎯 Centrar en UNAH</button>
+        </div>
+
+        <div class="map3d-layers">
+          <strong>Capas 3D Activas</strong>
+          <label><input type="checkbox" checked onchange="toggleLayer('densidad-3d', this.checked)"> Densidad Poblacional (hab/ha)</label>
+          <label><input type="checkbox" onchange="toggleLayer('rutas-servidas-3d', this.checked)"> N.º de Rutas Servidas</label>
+          <label><input type="checkbox" checked onchange="toggleLayer('isocronas-fill', this.checked)"> Isócronas (15 · 30 · 60 min)</label>
+          <label><input type="checkbox" checked onchange="toggleLayer('paradas-layer', this.checked)"> Paradas Tentativas</label>
+          <label><input type="checkbox" checked onchange="toggleLayer('rutas-line', this.checked); toggleLayer('rutas-glow', this.checked)"> Todas las Rutas (Red)</label>
         </div>
 
         <div id="map3d"></div>
@@ -764,7 +801,7 @@
           <div class="legend-row"><span class="legend-swatch" style="background:#08306b"></span> &gt; 200 hab/ha</div>
         </div>
 
-        <div class="map3d-status" id="map3dStatus">Simulación activa · 5 corredores demo</div>
+        <div class="map3d-status" id="map3dStatus">Cargando capas desde data/...</div>
       </div>
     </div>
   </section>
@@ -996,7 +1033,7 @@
     }
 
     // ==============================
-    // MAPA 3D + BUSES ANIMADOS (MAPLIBRE)
+    // MAPA 3D + TODAS LAS CAPAS (DATA/)
     // ==============================
     const UNAH_CENTER = [-87.1631, 14.0846];
     let is3D = true;
@@ -1004,11 +1041,20 @@
     let orbitActive = false;
     let orbitFrame = null;
 
+    // Nombres de tus archivos dentro de la carpeta data/
+    const FILES = {
+      densidad: 'data/s2_s3_colonias_analisis.geojson',
+      rutasServidas: 'data/Colonias_Servidas_n_de_rutas.geojson',
+      rutas: 'data/rutas.geojson',
+      isocronas: 'data/isocronas.geojson',
+      paradas: 'data/paradas.geojson'
+    };
+
     const map3d = new maplibregl.Map({
       container: 'map3d',
       style: 'https://tiles.openfreemap.org/styles/positron',
       center: [-87.1920, 14.0820],
-      zoom: 12.6,
+      zoom: 12.4,
       pitch: 58,
       bearing: -18,
       antialias: true
@@ -1016,16 +1062,11 @@
 
     map3d.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
 
-    // Corredores representativos convergiendo hacia UNAH (CU)
-    const corredores = [
-      { name: 'Centro / Blvr. Morazán', color: '#eab308', speed: 0.0022, coords: [[-87.2065, 14.1045], [-87.1930, 14.0990], [-87.1810, 14.0935], [-87.1631, 14.0846]] },
-      { name: 'Kennedy / Suyapa', color: '#22c55e', speed: 0.0026, coords: [[-87.1835, 14.0600], [-87.1755, 14.0710], [-87.1680, 14.0790], [-87.1631, 14.0846]] },
-      { name: 'Puente Carrizal', color: '#f97316', speed: 0.0018, coords: [[-87.2390, 14.1060], [-87.2240, 14.0940], [-87.2040, 14.0850], [-87.1820, 14.0815], [-87.1631, 14.0846]] },
-      { name: 'Anillo Periférico Sur', color: '#ec4899', speed: 0.0020, coords: [[-87.2210, 14.0510], [-87.2020, 14.0580], [-87.1860, 14.0695], [-87.1710, 14.0785], [-87.1631, 14.0846]] },
-      { name: 'Cerro Grande / Norte', color: '#38bdf8', speed: 0.0019, coords: [[-87.2130, 14.1290], [-87.2010, 14.1130], [-87.1870, 14.1010], [-87.1730, 14.0920], [-87.1631, 14.0846]] }
-    ];
+    let busTracks = [];
+    let busProgress = [];
 
     function interpolateLine(coords, t) {
+      if (!coords || coords.length < 2) return UNAH_CENTER;
       const totalSegs = coords.length - 1;
       const scaled = t * totalSegs;
       const idx = Math.min(Math.floor(scaled), totalSegs - 1);
@@ -1035,130 +1076,189 @@
       return [x1 + (x2 - x1) * frac, y1 + (y2 - y1) * frac];
     }
 
-    const busProgress = corredores.map((_, i) => i * 0.18);
+    function toggleLayer(layerId, visible) {
+      if (map3d.getLayer(layerId)) {
+        map3d.setLayoutProperty(layerId, 'visibility', visible ? 'visible' : 'none');
+      }
+    }
+
+    async function tryFetchJSON(url) {
+      try {
+        const res = await fetch(url);
+        return res.ok ? await res.json() : null;
+      } catch {
+        return null;
+      }
+    }
 
     map3d.on('load', async () => {
-      // Marcador de destino: UNAH Ciudad Universitaria
+      const statusEl = document.getElementById('map3dStatus');
+      const loaded = [];
+
+      // Marcador principal: UNAH · CU
       const unahEl = document.createElement('div');
       unahEl.style.cssText = 'background:#eab308;color:#071630;font-weight:900;font-size:11px;padding:4px 8px;border-radius:6px;border:2px solid #071630;box-shadow:0 4px 12px rgba(0,0,0,0.3);';
       unahEl.textContent = 'UNAH · CU';
       new maplibregl.Marker({ element: unahEl }).setLngLat(UNAH_CENTER).addTo(map3d);
 
-      // Cargar GeoJSON de densidad poblacional (si existe en el repositorio en EPSG:4326)
-      try {
-        const res = await fetch('Densidad_Pob_habha.geojson');
-        if (res.ok) {
-          const geojson = await res.json();
-          map3d.addSource('densidad-pob', { type: 'geojson', data: geojson });
-          map3d.addLayer({
-            id: 'densidad-3d',
-            type: 'fill-extrusion',
-            source: 'densidad-pob',
-            paint: {
-              'fill-extrusion-color': [
-                'step', ['coalesce', ['get', 'densidad'], ['get', 'hab_ha'], ['get', 'pob_sum'], 0],
-                '#deebf7', 10,
-                '#9ecae1', 50,
-                '#4292c6', 100,
-                '#08519c', 200,
-                '#08306b'
-              ],
-              'fill-extrusion-height': [
-                'interpolate', ['linear'], ['coalesce', ['get', 'densidad'], ['get', 'hab_ha'], ['get', 'pob_sum'], 0],
-                0, 40,
-                50, 220,
-                100, 450,
-                200, 800,
-                400, 1200
-              ],
-              'fill-extrusion-opacity': 0.82
-            }
-          });
-          document.getElementById('map3dStatus').textContent = 'Capa 3D Densidad_Pob_habha cargada · Buses activos';
-        }
-      } catch (e) {
-        // Si aún no está el GeoJSON en GitHub, el mapa 3D igual funciona con edificios y buses
+      // 1. Densidad Poblacional (3D fill-extrusion)
+      const densidadData = await tryFetchJSON(FILES.densidad);
+      if (densidadData) {
+        loaded.push('Densidad 3D');
+        map3d.addSource('densidad-src', { type: 'geojson', data: densidadData });
+        map3d.addLayer({
+          id: 'densidad-3d',
+          type: 'fill-extrusion',
+          source: 'densidad-src',
+          paint: {
+            'fill-extrusion-color': [
+              'step', ['coalesce', ['get', 'densidad_hab_ha'], ['get', 'hab_ha'], ['get', 'densidad'], ['get', 'pob_sum'], 0],
+              '#deebf7', 10, '#9ecae1', 50, '#4292c6', 100, '#08519c', 200, '#08306b'
+            ],
+            'fill-extrusion-height': [
+              'interpolate', ['linear'], ['coalesce', ['get', 'densidad_hab_ha'], ['get', 'hab_ha'], ['get', 'densidad'], ['get', 'pob_sum'], 0],
+              0, 30, 50, 180, 100, 380, 200, 700, 400, 1100
+            ],
+            'fill-extrusion-opacity': 0.8
+          }
+        });
       }
 
-      // Agregar líneas de corredores
-      map3d.addSource('rutas-demo', {
-        type: 'geojson',
-        data: {
+      // 2. Número de Rutas Servidas (3D fill-extrusion)
+      const servidasData = (await tryFetchJSON(FILES.rutasServidas)) || densidadData;
+      if (servidasData) {
+        loaded.push('Rutas servidas');
+        map3d.addSource('rutas-servidas-src', { type: 'geojson', data: servidasData });
+        map3d.addLayer({
+          id: 'rutas-servidas-3d',
+          type: 'fill-extrusion',
+          source: 'rutas-servidas-src',
+          layout: { visibility: 'none' },
+          paint: {
+            'fill-extrusion-color': [
+              'step', ['coalesce', ['get', 'n_rutas'], ['get', 'num_rutas'], ['get', 'rutas'], 0],
+              '#f1f5f9', 1, '#fef08a', 2, '#facc15', 4, '#f97316', 6, '#dc2626'
+            ],
+            'fill-extrusion-height': [
+              'interpolate', ['linear'], ['coalesce', ['get', 'n_rutas'], ['get', 'num_rutas'], ['get', 'rutas'], 0],
+              0, 20, 1, 120, 3, 350, 5, 650, 8, 950
+            ],
+            'fill-extrusion-opacity': 0.85
+          }
+        });
+      }
+
+      // 3. Isócronas (15, 30, 60 min)
+      const isoData = await tryFetchJSON(FILES.isocronas);
+      if (isoData) {
+        loaded.push('Isócronas');
+        map3d.addSource('isocronas-src', { type: 'geojson', data: isoData });
+        map3d.addLayer({
+          id: 'isocronas-fill',
+          type: 'fill',
+          source: 'isocronas-src',
+          paint: {
+            'fill-color': [
+              'match', ['coalesce', ['get', 'isomax'], ['get', 'tiempo'], ['get', 'minutos'], 30],
+              15, '#22c55e',
+              30, '#eab308',
+              60, '#ef4444',
+              '#38bdf8'
+            ],
+            'fill-opacity': 0.22
+          }
+        });
+      }
+
+      // 4. Todas las Rutas juntas + Animación de buses
+      const rutasData = await tryFetchJSON(FILES.rutas);
+      if (rutasData && rutasData.features) {
+        loaded.push(`${rutasData.features.length} rutas`);
+        const palette = ['#eab308', '#22c55e', '#f97316', '#ec4899', '#38bdf8', '#a855f7', '#14b8a6', '#ef4444'];
+        rutasData.features.forEach((f, idx) => {
+          f.properties = f.properties || {};
+          if (!f.properties.color) f.properties.color = palette[idx % palette.length];
+          const geom = f.geometry;
+          const lineCoords = geom?.type === 'LineString'
+            ? geom.coordinates
+            : geom?.type === 'MultiLineString' ? geom.coordinates[0] : null;
+          if (lineCoords && lineCoords.length > 1) {
+            busTracks.push({ coords: lineCoords, color: f.properties.color, speed: 0.0014 + (idx % 4) * 0.0003 });
+            busProgress.push((idx * 0.13) % 1);
+          }
+        });
+
+        map3d.addSource('rutas-src', { type: 'geojson', data: rutasData });
+        map3d.addLayer({
+          id: 'rutas-glow',
+          type: 'line',
+          source: 'rutas-src',
+          paint: { 'line-color': ['get', 'color'], 'line-width': 6, 'line-opacity': 0.28 }
+        });
+        map3d.addLayer({
+          id: 'rutas-line',
+          type: 'line',
+          source: 'rutas-src',
+          paint: { 'line-color': ['get', 'color'], 'line-width': 2.8 }
+        });
+      }
+
+      // 5. Paradas Tentativas
+      const paradasData = await tryFetchJSON(FILES.paradas);
+      if (paradasData) {
+        loaded.push('Paradas');
+        map3d.addSource('paradas-src', { type: 'geojson', data: paradasData });
+        map3d.addLayer({
+          id: 'paradas-layer',
+          type: 'circle',
+          source: 'paradas-src',
+          paint: {
+            'circle-radius': 4.5,
+            'circle-color': '#ffffff',
+            'circle-stroke-width': 2,
+            'circle-stroke-color': '#0f2c59'
+          }
+        });
+      }
+
+      // Buses animados sobre todas las rutas cargadas
+      if (busTracks.length > 0) {
+        const getBusGeoJSON = () => ({
           type: 'FeatureCollection',
-          features: corredores.map(c => ({
+          features: busTracks.map((t, i) => ({
             type: 'Feature',
-            properties: { name: c.name, color: c.color },
-            geometry: { type: 'LineString', coordinates: c.coords }
+            properties: { color: t.color },
+            geometry: { type: 'Point', coordinates: interpolateLine(t.coords, busProgress[i] % 1) }
           }))
+        });
+
+        map3d.addSource('buses-animados', { type: 'geojson', data: getBusGeoJSON() });
+        map3d.addLayer({
+          id: 'buses-halo',
+          type: 'circle',
+          source: 'buses-animados',
+          paint: { 'circle-radius': 10, 'circle-color': ['get', 'color'], 'circle-opacity': 0.35 }
+        });
+        map3d.addLayer({
+          id: 'buses-dot',
+          type: 'circle',
+          source: 'buses-animados',
+          paint: { 'circle-radius': 5.5, 'circle-color': '#ffffff', 'circle-stroke-width': 2.5, 'circle-stroke-color': ['get', 'color'] }
+        });
+
+        function animateBuses() {
+          if (busesRunning) {
+            busTracks.forEach((t, i) => { busProgress[i] = (busProgress[i] + t.speed) % 1; });
+            map3d.getSource('buses-animados').setData(getBusGeoJSON());
+          }
+          requestAnimationFrame(animateBuses);
         }
-      });
-
-      map3d.addLayer({
-        id: 'rutas-demo-glow',
-        type: 'line',
-        source: 'rutas-demo',
-        paint: {
-          'line-color': ['get', 'color'],
-          'line-width': 7,
-          'line-opacity': 0.28
-        }
-      });
-
-      map3d.addLayer({
-        id: 'rutas-demo-line',
-        type: 'line',
-        source: 'rutas-demo',
-        paint: {
-          'line-color': ['get', 'color'],
-          'line-width': 3.2
-        }
-      });
-
-      // Capa de puntos (buses animados)
-      const getBusGeoJSON = () => ({
-        type: 'FeatureCollection',
-        features: corredores.map((c, i) => ({
-          type: 'Feature',
-          properties: { name: c.name, color: c.color },
-          geometry: { type: 'Point', coordinates: interpolateLine(c.coords, busProgress[i] % 1) }
-        }))
-      });
-
-      map3d.addSource('buses-animados', { type: 'geojson', data: getBusGeoJSON() });
-
-      map3d.addLayer({
-        id: 'buses-halo',
-        type: 'circle',
-        source: 'buses-animados',
-        paint: {
-          'circle-radius': 11,
-          'circle-color': ['get', 'color'],
-          'circle-opacity': 0.35
-        }
-      });
-
-      map3d.addLayer({
-        id: 'buses-dot',
-        type: 'circle',
-        source: 'buses-animados',
-        paint: {
-          'circle-radius': 6,
-          'circle-color': '#ffffff',
-          'circle-stroke-width': 3,
-          'circle-stroke-color': ['get', 'color']
-        }
-      });
-
-      function animateBuses() {
-        if (busesRunning) {
-          corredores.forEach((c, i) => {
-            busProgress[i] = (busProgress[i] + c.speed) % 1;
-          });
-          map3d.getSource('buses-animados').setData(getBusGeoJSON());
-        }
-        requestAnimationFrame(animateBuses);
+        animateBuses();
       }
-      animateBuses();
+
+      statusEl.textContent = loaded.length > 0
+        ? `Capas activas: ${loaded.join(' · ')}`
+        : 'Revisa que los nombres en FILES coincidan con los de data/';
     });
 
     function togglePitch3D() {
@@ -1195,7 +1295,7 @@
     function resetCamera3D() {
       orbitActive = false;
       document.getElementById('btnOrbit').classList.remove('active');
-      map3d.flyTo({ center: [-87.1920, 14.0820], zoom: 12.6, pitch: 58, bearing: -18, duration: 1200 });
+      map3d.flyTo({ center: [-87.1920, 14.0820], zoom: 12.4, pitch: 58, bearing: -18, duration: 1200 });
     }
   </script>
 </body>
