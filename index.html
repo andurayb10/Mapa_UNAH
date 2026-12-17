@@ -1076,31 +1076,29 @@
       unahEl.textContent = 'UNAH · CU';
       new maplibregl.Marker({ element: unahEl }).setLngLat(UNAH_CENTER).addTo(map3d);
 
-   // 1. N.º de Rutas Servidas (cuenta rutas únicas por cada colonia usando nom_barr y Ruta)
+   // 1. N.º de Rutas Servidas (separa p.Ruta por comas y cuenta las rutas reales)
       const servidasData = await tryFetchJSON(FILES.rutasServidas);
       if (servidasData && servidasData.features?.length) {
         loaded.push('Rutas servidas');
 
-        // Agrupa las rutas reales por nombre de colonia (evita duplicados)
-        const rutasPorColonia = {};
         servidasData.features.forEach(f => {
           const p = f.properties || {};
           const col = p.nom_barr || 'Colonia / Barrio';
-          const ruta = p.Ruta ? `Ruta ${p.Ruta}` : null;
-          if (!rutasPorColonia[col]) rutasPorColonia[col] = new Set();
-          if (ruta) rutasPorColonia[col].add(ruta);
-        });
 
-        // Asigna el conteo real, la lista de rutas, el color y la altura 3D
-        servidasData.features.forEach(f => {
-          const p = f.properties || {};
-          const col = p.nom_barr || 'Colonia / Barrio';
-          const listaRutas = Array.from(rutasPorColonia[col]).sort();
+          // Separa "07, 08, 01, 10, 03, 13, 12" en un arreglo individual y quita duplicados
+          const rutasUnicas = new Set(
+            String(p.Ruta ?? '')
+              .split(',')
+              .map(r => r.trim())
+              .filter(r => r !== '')
+          );
+
+          const listaRutas = Array.from(rutasUnicas).sort((a, b) => Number(a) - Number(b));
           const n = listaRutas.length;
 
           p._colonia = col;
           p._n_rutas = n;
-          p._rutas_txt = listaRutas.length ? listaRutas.join(', ') : 'N/D';
+          p._rutas_txt = listaRutas.length ? `Rutas: ${listaRutas.join(', ')}` : 'N/D';
 
           if (n >= 6) {
             p._color = '#dc2626';  // 6 o más rutas (rojo)
@@ -1112,7 +1110,7 @@
             p._color = '#facc15';  // 2 – 3 rutas (amarillo)
             p._height = 170;
           } else {
-            p._color = '#fef08a';  // 1 ruta (amarillo claro)
+            p._color = '#fef08a';  // 0 – 1 ruta (amarillo claro)
             p._height = 80;
           }
         });
