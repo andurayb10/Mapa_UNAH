@@ -1076,42 +1076,44 @@
       unahEl.textContent = 'UNAH · CU';
       new maplibregl.Marker({ element: unahEl }).setLngLat(UNAH_CENTER).addTo(map3d);
 
-    // 1. N.º de Rutas Servidas (color y altura calculados en JS — imposible que salga en negro)
+   // 1. N.º de Rutas Servidas (cuenta rutas únicas por cada colonia usando nom_barr y Ruta)
       const servidasData = await tryFetchJSON(FILES.rutasServidas);
       if (servidasData && servidasData.features?.length) {
         loaded.push('Rutas servidas');
-        const sample = servidasData.features[0].properties || {};
-        const keys = Object.keys(sample);
 
-        const countKey =
-          ['n_rutas', 'num_rutas', 'rutas_serv', 'cantidad', 'count', 'NUMPOINTS', 'Join_Count', 'total', 'rutas', 'N_Rutas', 'N_RUTAS']
-            .find(k => keys.includes(k)) ||
-          keys.find(k => {
-            const v = Number(sample[k]);
-            return Number.isInteger(v) && v >= 0 && v <= 15 && !/^(id|fid|objectid|gid|cod|codigo)/i.test(k);
-          });
-
-        const nameKey = keys.find(k => /colonia|barrio|nombre|name|nom/i.test(k));
-
-        // Precalcula color y altura exactos para cada polígono en JavaScript
+        // Agrupa las rutas reales por nombre de colonia (evita duplicados)
+        const rutasPorColonia = {};
         servidasData.features.forEach(f => {
-          const raw = countKey ? f.properties?.[countKey] : 1;
-          const n = parseInt(String(raw ?? '0').match(/\d+/)?.[0] || '0', 10);
-          f.properties = f.properties || {};
-          f.properties._n_rutas = n;
+          const p = f.properties || {};
+          const col = p.nom_barr || 'Colonia / Barrio';
+          const ruta = p.Ruta ? `Ruta ${p.Ruta}` : null;
+          if (!rutasPorColonia[col]) rutasPorColonia[col] = new Set();
+          if (ruta) rutasPorColonia[col].add(ruta);
+        });
+
+        // Asigna el conteo real, la lista de rutas, el color y la altura 3D
+        servidasData.features.forEach(f => {
+          const p = f.properties || {};
+          const col = p.nom_barr || 'Colonia / Barrio';
+          const listaRutas = Array.from(rutasPorColonia[col]).sort();
+          const n = listaRutas.length;
+
+          p._colonia = col;
+          p._n_rutas = n;
+          p._rutas_txt = listaRutas.length ? listaRutas.join(', ') : 'N/D';
 
           if (n >= 6) {
-            f.properties._color = '#dc2626';  // 6 o más rutas (rojo)
-            f.properties._height = 480;
+            p._color = '#dc2626';  // 6 o más rutas (rojo)
+            p._height = 480;
           } else if (n >= 4) {
-            f.properties._color = '#f97316';  // 4 – 5 rutas (naranja)
-            f.properties._height = 300;
+            p._color = '#f97316';  // 4 – 5 rutas (naranja)
+            p._height = 300;
           } else if (n >= 2) {
-            f.properties._color = '#facc15';  // 2 – 3 rutas (amarillo)
-            f.properties._height = 170;
+            p._color = '#facc15';  // 2 – 3 rutas (amarillo)
+            p._height = 170;
           } else {
-            f.properties._color = '#fef08a';  // 0 – 1 ruta (amarillo claro)
-            f.properties._height = 80;
+            p._color = '#fef08a';  // 1 ruta (amarillo claro)
+            p._height = 80;
           }
         });
 
@@ -1133,11 +1135,13 @@
           if (stopsHere.length > 0) return;
 
           const p = e.features[0].properties || {};
-          const col = nameKey && p[nameKey] ? p[nameKey] : 'Colonia / Barrio';
-          const n = p._n_rutas ?? 0;
           new maplibregl.Popup()
             .setLngLat(e.lngLat)
-            .setHTML(`<strong>${col}</strong><br>Rutas servidas: <b>${n}</b>`)
+            .setHTML(
+              `<strong>${p._colonia}</strong><br>` +
+              `Rutas que la cubren: <b>${p._n_rutas}</b><br>` +
+              `<small>${p._rutas_txt}</small>`
+            )
             .addTo(map3d);
         });
         map3d.on('mouseenter', 'rutas-servidas-3d', () => map3d.getCanvas().style.cursor = 'pointer');
