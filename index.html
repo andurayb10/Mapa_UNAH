@@ -1076,18 +1076,26 @@
       unahEl.textContent = 'UNAH · CU';
       new maplibregl.Marker({ element: unahEl }).setLngLat(UNAH_CENTER).addTo(map3d);
 
-      // 1. N.º de Rutas Servidas
+    // 1. N.º de Rutas Servidas (busca estrictamente un número entero <= 15)
       const servidasData = await tryFetchJSON(FILES.rutasServidas);
       if (servidasData && servidasData.features?.length) {
         loaded.push('Rutas servidas');
         const sample = servidasData.features[0].properties || {};
-        const countKey = pickBestKey(
-          sample,
-          ['n_rutas', 'num_rutas', 'rutas_serv', 'cantidad', 'count', 'NUMPOINTS', 'Join_Count', 'total', 'rutas'],
-          /^(id|fid|objectid|gid|codigo|cod|shape|area|perim)/i
-        );
-        const nameKey = Object.keys(sample).find(k => /colonia|barrio|nombre|name/i.test(k));
+        const keys = Object.keys(sample);
+
+        // Prioriza nombres comunes de conteo de rutas; si no, busca un entero entre 1 y 15
+        const countKey =
+          ['n_rutas', 'num_rutas', 'rutas_serv', 'cantidad', 'count', 'NUMPOINTS', 'Join_Count', 'total', 'rutas', 'N_Rutas', 'N_RUTAS']
+            .find(k => keys.includes(k)) ||
+          keys.find(k => {
+            const v = Number(sample[k]);
+            return Number.isInteger(v) && v >= 0 && v <= 15 && !/^(id|fid|objectid|gid|cod|codigo)/i.test(k);
+          });
+
+        const nameKey = keys.find(k => /colonia|barrio|nombre|name|nom/i.test(k));
         const valExpr = countKey ? ['to-number', ['coalesce', ['get', countKey], 0]] : 1;
+
+        console.log('Propiedades de Colonias_Servidas:', sample, '→ Columna elegida:', countKey);
 
         map3d.addSource('rutas-servidas-src', { type: 'geojson', data: servidasData });
         map3d.addLayer({
@@ -1103,6 +1111,10 @@
         });
 
         map3d.on('click', 'rutas-servidas-3d', (e) => {
+          // Si el clic cayó sobre una parada, no mostramos el popup de la colonia
+          const stopsHere = map3d.queryRenderedFeatures(e.point, { layers: ['paradas-layer'] });
+          if (stopsHere.length > 0) return;
+
           const p = e.features[0].properties || {};
           const col = nameKey ? p[nameKey] : 'Colonia / Barrio';
           const n = countKey ? p[countKey] : 'N/D';
@@ -1176,7 +1188,7 @@
         map3d.addLayer({ id: 'rutas-line', type: 'line', source: 'rutas-src', paint: { 'line-color': ['get', 'color'], 'line-width': 2.8 } });
       }
 
-      // 4. Paradas Tentativas
+    // 4. Paradas Tentativas
       const paradasData = await tryFetchJSON(FILES.paradas);
       if (paradasData) {
         loaded.push('Paradas');
@@ -1185,8 +1197,23 @@
           id: 'paradas-layer',
           type: 'circle',
           source: 'paradas-src',
-          paint: { 'circle-radius': 4.5, 'circle-color': '#ffffff', 'circle-stroke-width': 2, 'circle-stroke-color': '#0f2c59' }
+          paint: { 'circle-radius': 5, 'circle-color': '#ffffff', 'circle-stroke-width': 2.2, 'circle-stroke-color': '#0f2c59' }
         });
+
+        map3d.on('click', 'paradas-layer', (e) => {
+          const p = e.features[0].properties || {};
+          const rows = Object.entries(p)
+            .filter(([k, v]) => v !== null && v !== '' && !/^(fid|objectid|gid)$/i.test(k))
+            .slice(0, 5)
+            .map(([k, v]) => `<b>${k}:</b> ${v}`)
+            .join('<br>');
+          new maplibregl.Popup()
+            .setLngLat(e.lngLat)
+            .setHTML(`<strong>Parada Tentativa</strong><br>${rows || 'Punto de abordaje'}`)
+            .addTo(map3d);
+        });
+        map3d.on('mouseenter', 'paradas-layer', () => map3d.getCanvas().style.cursor = 'pointer');
+        map3d.on('mouseleave', 'paradas-layer', () => map3d.getCanvas().style.cursor = '');
       }
 
       if (busTracks.length > 0) {
