@@ -597,6 +597,87 @@
       nav ul.open { display: flex; }
       .kpi-grid { grid-template-columns: 1fr; }
     }
+    /* GALERÍA DISEÑO DE MAPAS */
+    .maps-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.5rem;
+    }
+    .map-gallery-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .map-gallery-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+    }
+    .map-thumb {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      cursor: pointer;
+      background: #e2e8f0;
+      display: block;
+    }
+    .map-card-body {
+      padding: 1rem 1.15rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .map-card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--unah-blue);
+      word-break: break-word;
+    }
+    .map-card-actions {
+      display: flex;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+    .map-mini-btn {
+      background: var(--unah-blue);
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .map-mini-btn.gold {
+      background: var(--unah-gold);
+      color: var(--unah-blue-deep);
+    }
+    /* Lightbox */
+    #mapLightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: rgba(7, 22, 48, 0.92);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 1.5rem;
+      gap: 1rem;
+    }
+    #mapLightbox.open { display: flex; }
+    #mapLightbox img {
+      max-width: 95vw;
+      max-height: 80vh;
+      border-radius: 8px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
   </style>
 </head>
 <body>
@@ -620,6 +701,7 @@
           <li><a href="#visor" onclick="this.closest('ul').classList.remove('open')">Visor Interactivo</a></li>
           <li><a href="#metodologia" onclick="this.closest('ul').classList.remove('open')">Metodología</a></li>
           <li><a href="#rutas" onclick="this.closest('ul').classList.remove('open')">15 Rutas</a></li>
+          <li><a href="#diseno-mapas" onclick="this.closest('ul').classList.remove('open')">Diseño Mapas</a></li>
           <li><a href="mapa.html" target="_blank" rel="noopener" class="nav-cta" onclick="this.closest('ul').classList.remove('open')">Abrir Mapa ↗</a></li>
         </ul>
       </nav>
@@ -876,7 +958,32 @@
       </div>
     </div>
   </section>
+<!-- DISEÑO DE MAPAS (CARPETA Mapas_Rutas) -->
+  <section class="section-band bg-alt" id="diseno-mapas">
+    <div class="container">
+      <div class="section-head gsap-head">
+        <div>
+          <span class="section-tag">Cartografía Estática · Salidas Gráficas</span>
+          <h2>Diseño de Mapas</h2>
+          <p>Colección de mapas temáticos y layouts finales exportados en alta resolución (PNG/JPG). Haz clic en cualquier mapa para ampliarlo o descargarlo.</p>
+        </div>
+      </div>
 
+      <div id="galeriaMapas" class="maps-gallery-grid">
+        <p style="color:var(--text-muted);">Cargando mapas desde <code>Mapas_Rutas/</code>...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Visor pantalla completa (Lightbox) -->
+  <div id="mapLightbox" onclick="if(event.target===this) closeLightbox()">
+    <img id="lightboxImg" src="" alt="Vista previa del mapa" />
+    <div style="display:flex;gap:0.75rem;align-items:center;">
+      <span id="lightboxTitle" style="color:#fff;font-weight:700;font-size:0.95rem;"></span>
+      <a id="lightboxDownload" href="#" download class="btn btn-primary" style="padding:0.45rem 1rem;font-size:0.82rem;">⬇ Descargar</a>
+      <button onclick="closeLightbox()" class="btn btn-outline" style="padding:0.45rem 1rem;font-size:0.82rem;">✕ Cerrar</button>
+    </div>
+  </div>
   <footer>
     <div class="container footer-inner">
       <div>
@@ -1321,6 +1428,60 @@
       document.getElementById('btnOrbit').classList.remove('active');
       map3d.flyTo({ center: [-87.1920, 14.0820], zoom: 12.4, pitch: 58, bearing: -18, duration: 1200 });
     }
+    // ==============================
+    // GALERÍA AUTOMÁTICA: Mapas_Rutas/
+    // ==============================
+    async function cargarGaleriaMapas() {
+      const container = document.getElementById('galeriaMapas');
+      if (!container) return;
+
+      try {
+        const res = await fetch('https://api.github.com/repos/andurayb10/Mapa_UNAH/contents/Mapas_Rutas');
+        if (!res.ok) throw new Error('No se pudo leer la carpeta Mapas_Rutas');
+        const files = await res.json();
+
+        const imgs = files.filter(f => /\.(png|jpe?g)$/i.test(f.name));
+        if (imgs.length === 0) {
+          container.innerHTML = '<p style="color:var(--text-muted);">No se encontraron imágenes PNG o JPG en <code>Mapas_Rutas/</code>.</p>';
+          return;
+        }
+
+        container.innerHTML = imgs.map(f => {
+          const cleanName = f.name
+            .replace(/\.(png|jpe?g)$/i, '')
+            .replace(/[_-]+/g, ' ')
+            .trim();
+          const relPath = `Mapas_Rutas/${encodeURIComponent(f.name)}`;
+          return `
+            <div class="map-gallery-card">
+              <img class="map-thumb" src="${relPath}" alt="${cleanName}" loading="lazy" onclick="openLightbox('${relPath}', '${cleanName.replace(/'/g, "\\'")}')">
+              <div class="map-card-body">
+                <span class="map-card-title">${cleanName}</span>
+                <div class="map-card-actions">
+                  <button class="map-mini-btn" onclick="openLightbox('${relPath}', '${cleanName.replace(/'/g, "\\'")}')">Ver</button>
+                  <a class="map-mini-btn gold" href="${relPath}" download>⬇</a>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        container.innerHTML = '<p style="color:var(--text-muted);">No se pudo cargar la galería automáticamente. Revisa que la carpeta <code>Mapas_Rutas</code> exista en la rama principal.</p>';
+      }
+    }
+
+    function openLightbox(src, title) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxTitle').textContent = title;
+      document.getElementById('lightboxDownload').href = src;
+      document.getElementById('mapLightbox').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('mapLightbox').classList.remove('open');
+    }
+
+    cargarGaleriaMapas();
   </script>
 </body>
 </html>
