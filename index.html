@@ -411,36 +411,6 @@
       margin: 4px 0;
       cursor: pointer;
     }
-    .map3d-legend {
-      position: absolute;
-      bottom: 18px;
-      left: 14px;
-      z-index: 10;
-      background: rgba(255, 255, 255, 0.94);
-      color: #0f172a;
-      padding: 0.75rem 1rem;
-      border-radius: 8px;
-      font-size: 0.76rem;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.18);
-      border: 1px solid var(--border);
-    }
-    .map3d-legend strong {
-      display: block;
-      margin-bottom: 0.4rem;
-      color: var(--unah-blue);
-    }
-    .legend-row {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      margin: 0.2rem 0;
-    }
-    .legend-swatch {
-      width: 14px;
-      height: 11px;
-      border-radius: 2px;
-      border: 1px solid rgba(0,0,0,0.15);
-    }
     .map3d-status {
       position: absolute;
       bottom: 18px;
@@ -762,14 +732,14 @@
     </div>
   </section>
 
-  <!-- VISUALIZACIÓN 3D Y ANIMACIÓN DE BUSES -->
+  <!-- VISUALIZACIÓN 3D -->
   <section class="section-band bg-white" id="mapa-3d">
     <div class="container">
       <div class="section-head gsap-head">
         <div>
           <span class="section-tag">Exploración Volumétrica · MapLibre GL JS</span>
-          <h2>Visualización 3D de Densidad Poblacional y Flota Animada</h2>
-          <p>Recorrido en perspectiva 3D sobre el Distrito Central con extrusión de densidad poblacional (hab/ha), número de rutas servidas, isócronas, paradas tentativas y animación de buses sobre las rutas.</p>
+          <h2>Visualización 3D</h2>
+          <p>Recorrido en perspectiva 3D sobre el Distrito Central con el número de rutas servidas por colonia.</p>
         </div>
       </div>
 
@@ -784,22 +754,13 @@
         <div class="map3d-layers">
           <strong>Capas 3D Activas</strong>
           <label><input type="checkbox" checked onchange="toggleLayer('densidad-3d', this.checked)"> Densidad Poblacional (hab/ha)</label>
-          <label><input type="checkbox" onchange="toggleLayer('rutas-servidas-3d', this.checked)"> N.º de Rutas Servidas</label>
+          <label><input type="checkbox" checked onchange="toggleLayer('rutas-servidas-3d', this.checked)"> N.º de Rutas Servidas</label>
           <label><input type="checkbox" checked onchange="toggleLayer('isocronas-fill', this.checked)"> Isócronas (15 · 30 · 60 min)</label>
           <label><input type="checkbox" checked onchange="toggleLayer('paradas-layer', this.checked)"> Paradas Tentativas</label>
           <label><input type="checkbox" checked onchange="toggleLayer('rutas-line', this.checked); toggleLayer('rutas-glow', this.checked)"> Todas las Rutas (Red)</label>
         </div>
 
         <div id="map3d"></div>
-
-        <div class="map3d-legend">
-          <strong>Densidad Poblacional (hab/ha)</strong>
-          <div class="legend-row"><span class="legend-swatch" style="background:#deebf7"></span> &lt; 10 hab/ha</div>
-          <div class="legend-row"><span class="legend-swatch" style="background:#9ecae1"></span> 10 – 50 hab/ha</div>
-          <div class="legend-row"><span class="legend-swatch" style="background:#4292c6"></span> 50 – 100 hab/ha</div>
-          <div class="legend-row"><span class="legend-swatch" style="background:#08519c"></span> 100 – 200 hab/ha</div>
-          <div class="legend-row"><span class="legend-swatch" style="background:#08306b"></span> &gt; 200 hab/ha</div>
-        </div>
 
         <div class="map3d-status" id="map3dStatus">Cargando capas desde data/...</div>
       </div>
@@ -1124,24 +1085,35 @@
         });
       }
 
-      // 2. Número de Rutas Servidas (3D fill-extrusion)
+      // 2. Número de Rutas Servidas (3D fill-extrusion con detección automática de campo)
       const servidasData = (await tryFetchJSON(FILES.rutasServidas)) || densidadData;
-      if (servidasData) {
+      if (servidasData && servidasData.features?.length) {
         loaded.push('Rutas servidas');
+
+        const sampleProps = servidasData.features[0].properties || {};
+        const valKey =
+          ['n_rutas', 'num_rutas', 'rutas', 'NUMPOINTS', 'count', 'cantidad', 'Join_Count', 'total']
+            .find(k => k in sampleProps) ||
+          Object.keys(sampleProps).find(k => typeof sampleProps[k] === 'number');
+
+        console.log('Columnas de rutasServidas:', Object.keys(sampleProps), '→ Usando:', valKey);
+
+        const valExpr = valKey ? ['to-number', ['coalesce', ['get', valKey], 0]] : 1;
+
         map3d.addSource('rutas-servidas-src', { type: 'geojson', data: servidasData });
         map3d.addLayer({
           id: 'rutas-servidas-3d',
           type: 'fill-extrusion',
           source: 'rutas-servidas-src',
-          layout: { visibility: 'none' },
+          layout: { visibility: 'visible' },
           paint: {
             'fill-extrusion-color': [
-              'step', ['coalesce', ['get', 'n_rutas'], ['get', 'num_rutas'], ['get', 'rutas'], 0],
-              '#f1f5f9', 1, '#fef08a', 2, '#facc15', 4, '#f97316', 6, '#dc2626'
+              'step', valExpr,
+              '#fde047', 2, '#facc15', 4, '#f97316', 6, '#dc2626'
             ],
             'fill-extrusion-height': [
-              'interpolate', ['linear'], ['coalesce', ['get', 'n_rutas'], ['get', 'num_rutas'], ['get', 'rutas'], 0],
-              0, 20, 1, 120, 3, 350, 5, 650, 8, 950
+              'interpolate', ['linear'], valExpr,
+              0, 60, 1, 140, 3, 350, 5, 650, 8, 950
             ],
             'fill-extrusion-opacity': 0.85
           }
