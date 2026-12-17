@@ -1093,9 +1093,9 @@
           });
 
         const nameKey = keys.find(k => /colonia|barrio|nombre|name|nom/i.test(k));
-        const valExpr = countKey ? ['to-number', ['coalesce', ['get', countKey], 0]] : 1;
-
-        console.log('Propiedades de Colonias_Servidas:', sample, '→ Columna elegida:', countKey);
+        const valExpr = countKey
+          ? ['max', 0, ['to-number', ['coalesce', ['get', countKey], 0]]]
+          : 1;
 
         map3d.addSource('rutas-servidas-src', { type: 'geojson', data: servidasData });
         map3d.addLayer({
@@ -1104,9 +1104,18 @@
           source: 'rutas-servidas-src',
           layout: { visibility: 'visible' },
           paint: {
-            'fill-extrusion-color': ['step', valExpr, '#fef08a', 2, '#facc15', 4, '#f97316', 6, '#dc2626'],
-            'fill-extrusion-height': ['interpolate', ['linear'], valExpr, 0, 20, 1, 90, 2, 180, 4, 340, 6, 520, 10, 750],
-            'fill-extrusion-opacity': 0.82
+            'fill-extrusion-color': [
+              'case',
+              ['>=', valExpr, 6], '#dc2626', // 6 o más rutas (rojo)
+              ['>=', valExpr, 4], '#f97316', // 4 - 5 rutas (naranja)
+              ['>=', valExpr, 2], '#facc15', // 2 - 3 rutas (amarillo)
+              '#fef08a'                      // 0 - 1 ruta (amarillo claro, nunca negro)
+            ],
+            'fill-extrusion-height': [
+              'interpolate', ['linear'], valExpr,
+              0, 20, 1, 90, 2, 180, 4, 340, 6, 520, 10, 750
+            ],
+            'fill-extrusion-opacity': 0.85
           }
         });
 
@@ -1129,12 +1138,17 @@
       if (isoData && isoData.features?.length) {
         loaded.push('Isócronas');
         const isoSample = isoData.features[0].properties || {};
-        const timeKey = pickBestKey(
-          isoSample,
-          ['isomax', 'tiempo', 'minutos', 'min', 'time', 'value', 'AA_MINS'],
-          /^(id|fid|objectid|area|perim)/i
+        const timeKey = Object.keys(isoSample).find(k =>
+          /isomax|tiempo|min|time|value|aa_mins|rango|intervalo/i.test(k)
         );
-        const timeExpr = timeKey ? ['to-number', ['coalesce', ['get', timeKey], 30]] : 30;
+
+        // Normaliza el tiempo a número (15, 30 o 60) y ordena de mayor a menor
+        isoData.features.forEach(f => {
+          const raw = timeKey ? String(f.properties?.[timeKey] ?? '') : '';
+          const num = parseInt(raw.match(/\d+/)?.[0] || '30', 10);
+          f.properties._mins = num;
+        });
+        isoData.features.sort((a, b) => b.properties._mins - a.properties._mins);
 
         map3d.addSource('isocronas-src', { type: 'geojson', data: isoData });
         map3d.addLayer({
@@ -1143,8 +1157,13 @@
           source: 'isocronas-src',
           layout: { visibility: 'none' },
           paint: {
-            'fill-color': ['step', timeExpr, '#22c55e', 20, '#eab308', 45, '#ef4444'],
-            'fill-opacity': 0.32
+            'fill-color': [
+              'case',
+              ['<=', ['get', '_mins'], 15], '#22c55e', // 15 min (verde)
+              ['<=', ['get', '_mins'], 30], '#eab308', // 30 min (amarillo)
+              '#ef4444'                                // 60 min (rojo)
+            ],
+            'fill-opacity': 0.38
           }
         });
         map3d.addLayer({
@@ -1153,15 +1172,22 @@
           source: 'isocronas-src',
           layout: { visibility: 'none' },
           paint: {
-            'line-color': ['step', timeExpr, '#15803d', 20, '#a16207', 45, '#b91c1c'],
+            'line-color': [
+              'case',
+              ['<=', ['get', '_mins'], 15], '#15803d',
+              ['<=', ['get', '_mins'], 30], '#a16207',
+              '#b91c1c'
+            ],
             'line-width': 1.5
           }
         });
 
         map3d.on('click', 'isocronas-fill', (e) => {
-          const p = e.features[0].properties || {};
-          const mins = timeKey ? p[timeKey] : 'N/D';
-          new maplibregl.Popup().setLngLat(e.lngLat).setHTML(`<strong>Isócrona Peatonal</strong><br>Tiempo estimado a pie: <b>${mins} min</b>`).addTo(map3d);
+          const mins = e.features[0].properties?._mins ?? 'N/D';
+          new maplibregl.Popup()
+            .setLngLat(e.lngLat)
+            .setHTML(`<strong>Isócrona Peatonal</strong><br>Tiempo estimado a pie: <b>${mins} min</b>`)
+            .addTo(map3d);
         });
       }
 
@@ -1200,16 +1226,18 @@
           paint: { 'circle-radius': 5, 'circle-color': '#ffffff', 'circle-stroke-width': 2.2, 'circle-stroke-color': '#0f2c59' }
         });
 
-        map3d.on('click', 'paradas-layer', (e) => {
+       map3d.on('click', 'paradas-layer', (e) => {
           const p = e.features[0].properties || {};
-          const rows = Object.entries(p)
-            .filter(([k, v]) => v !== null && v !== '' && !/^(fid|objectid|gid)$/i.test(k))
-            .slice(0, 5)
-            .map(([k, v]) => `<b>${k}:</b> ${v}`)
-            .join('<br>');
+          const keys = Object.keys(p);
+          const stopNameKey = keys.find(k => /parada|nombre|name|sitio|lugar|desc/i.test(k));
+          const routeKey = keys.find(k => /ruta|linea|corredor|route/i.test(k));
+
+          const nombre = stopNameKey && p[stopNameKey] ? p[stopNameKey] : 'Sin nombre';
+          const ruta = routeKey && p[routeKey] ? p[routeKey] : 'N/D';
+
           new maplibregl.Popup()
             .setLngLat(e.lngLat)
-            .setHTML(`<strong>Parada Tentativa</strong><br>${rows || 'Punto de abordaje'}`)
+            .setHTML(`<strong>${nombre}</strong><br>Ruta: <b>${ruta}</b>`)
             .addTo(map3d);
         });
         map3d.on('mouseenter', 'paradas-layer', () => map3d.getCanvas().style.cursor = 'pointer');
