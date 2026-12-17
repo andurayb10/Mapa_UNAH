@@ -42,7 +42,6 @@
       overflow-x: hidden;
     }
 
-    /* BARRA DE PROGRESO DE SCROLL */
     #scroll-progress {
       position: fixed;
       top: 0;
@@ -53,14 +52,12 @@
       z-index: 2000;
     }
 
-    /* CONTENEDOR ESTÁNDAR */
     .container {
       max-width: 1200px;
       margin: 0 auto;
       padding: 0 1.5rem;
     }
 
-    /* NAVBAR */
     header {
       position: sticky;
       top: 0;
@@ -156,7 +153,6 @@
       cursor: pointer;
     }
 
-    /* BLOQUE 1: HERO */
     .hero {
       background: linear-gradient(135deg, var(--unah-blue-deep) 0%, var(--unah-blue) 100%);
       color: #fff;
@@ -227,7 +223,6 @@
     }
     .btn-outline:hover { background: rgba(255, 255, 255, 0.1); }
 
-    /* TARJETA ESQUEMÁTICA ANIMADA EN HERO */
     .route-radar-card {
       background: rgba(7, 22, 48, 0.8);
       border: 1px solid rgba(234, 179, 8, 0.4);
@@ -284,7 +279,6 @@
       color: #cbd5e1;
     }
 
-    /* BLOQUE 2: BANDA DE INDICADORES CLAVE (KPIs) */
     .band-kpi {
       background: var(--bg-alt);
       padding: 3rem 0;
@@ -308,7 +302,6 @@
     .kpi-label { font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin-top: 0.4rem; }
     .kpi-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem; }
 
-    /* BLOQUES DE CONTENIDO GENERAL */
     .section-band {
       padding: 4.5rem 0;
       border-bottom: 1px solid var(--border);
@@ -348,7 +341,6 @@
       margin-top: 0.35rem;
     }
 
-    /* BLOQUE 3D MAPLIBRE */
     .map3d-shell {
       position: relative;
       border-radius: var(--radius);
@@ -424,7 +416,6 @@
       font-weight: 600;
     }
 
-    /* BLOQUE 3: LINEAMIENTOS DE ABORDAJE */
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -464,7 +455,6 @@
       color: var(--text-muted);
     }
 
-    /* BLOQUE 4: VISOR INTERACTIVO */
     .visor-wrapper {
       background: var(--bg-white);
       border-radius: var(--radius);
@@ -493,7 +483,6 @@
       background: #e2e8f0;
     }
 
-    /* BLOQUE 6: TABLA DE RUTAS */
     .table-box {
       background: var(--bg-white);
       border-radius: var(--radius);
@@ -561,7 +550,6 @@
       border-radius: 999px;
     }
 
-    /* FOOTER */
     footer {
       background: var(--unah-blue-deep);
       color: #cbd5e1;
@@ -580,7 +568,6 @@
     footer a { color: var(--unah-gold); text-decoration: none; }
     footer a:hover { text-decoration: underline; }
 
-    /* RESPONSIVE */
     @media (max-width: 1100px) {
       nav ul { gap: 0.9rem; }
       nav a { font-size: 0.82rem; }
@@ -614,10 +601,8 @@
 </head>
 <body>
 
-  <!-- BARRA DE PROGRESO -->
   <div id="scroll-progress"></div>
 
-  <!-- NAVEGACIÓN -->
   <header>
     <div class="nav-container">
       <a href="#inicio" class="brand">
@@ -641,7 +626,6 @@
     </div>
   </header>
 
-  <!-- BLOQUE 1: HERO -->
   <section class="hero" id="inicio">
     <div class="container hero-grid">
       <div class="hero-content">
@@ -665,35 +649,26 @@
           <path id="busRouteNorth" class="route-dash-slow" d="M 18 28 C 110 18, 220 55, 432 45" stroke="rgba(56, 189, 248, 0.55)" stroke-width="2.2" stroke-linecap="round"/>
           <path id="busRouteSouth" class="route-dash-slow" d="M 28 96 C 140 92, 270 72, 432 45" stroke="rgba(250, 204, 21, 0.45)" stroke-width="2.2" stroke-linecap="round"/>
           <path id="busRoutePath" class="route-dash" d="M 18 72 C 95 76, 135 32, 225 46 C 305 58, 345 34, 432 45" stroke="#eab308" stroke-width="3.5" stroke-linecap="round"/>
-          
           <circle cx="18" cy="72" r="5" fill="#0f2c59" stroke="#eab308" stroke-width="2.5"/>
           <circle cx="136" cy="46" r="4.2" fill="#0f2c59" stroke="#ffffff" stroke-width="2"/>
           <circle cx="272" cy="49" r="4.2" fill="#0f2c59" stroke="#ffffff" stroke-width="2"/>
-          
           <circle class="stop-pulse" cx="432" cy="45" r="6" fill="rgba(234,179,8,0.45)"/>
           <circle cx="432" cy="45" r="6.5" fill="#eab308" stroke="#071630" stroke-width="2"/>
           <text x="380" y="26" fill="#fde047" font-size="10.5" font-weight="700" font-family="Inter, sans-serif">UNAH · CU</text>
           <text x="10" y="108" fill="#94a3b8" font-size="9.5" font-weight="600" font-family="Inter, sans-serif">Comayagüela / Colonias</text>
-
           <g>
             <rect x="-11" y="-7" width="22" height="14" rx="4" fill="#ffffff" stroke="#0f2c59" stroke-width="2"/>
             <rect x="-7" y="-4" width="6" height="5" rx="1" fill="#1d4ed8"/>
             <rect x="1" y="-4" width="6" height="5" rx="1" fill="#1d4ed8"/>
-            <animateMotion dur="6.5s" repeatCount="indefinite" rotate="auto">
-              <mpath href="#busRoutePath"/>
-            </animateMotion>
+            <animateMotion dur="6.5s" repeatCount="indefinite" rotate="auto"><mpath href="#busRoutePath"/></animateMotion>
           </g>
           <g>
             <rect x="-9" y="-5.5" width="18" height="11" rx="3" fill="#38bdf8" stroke="#071630" stroke-width="1.5"/>
-            <animateMotion dur="9s" begin="1.2s" repeatCount="indefinite" rotate="auto">
-              <mpath href="#busRouteNorth"/>
-            </animateMotion>
+            <animateMotion dur="9s" begin="1.2s" repeatCount="indefinite" rotate="auto"><mpath href="#busRouteNorth"/></animateMotion>
           </g>
           <g>
             <rect x="-9" y="-5.5" width="18" height="11" rx="3" fill="#facc15" stroke="#071630" stroke-width="1.5"/>
-            <animateMotion dur="8s" begin="0.5s" repeatCount="indefinite" rotate="auto">
-              <mpath href="#busRouteSouth"/>
-            </animateMotion>
+            <animateMotion dur="8s" begin="0.5s" repeatCount="indefinite" rotate="auto"><mpath href="#busRouteSouth"/></animateMotion>
           </g>
         </svg>
         <div class="radar-footer">
@@ -704,7 +679,6 @@
     </div>
   </section>
 
-  <!-- BLOQUE 2: BANDA DE INDICADORES CLAVE -->
   <section class="band-kpi" id="indicadores">
     <div class="container">
       <div class="kpi-grid">
@@ -739,7 +713,7 @@
         <div>
           <span class="section-tag">Exploración Volumétrica · MapLibre GL JS</span>
           <h2>Visualización 3D</h2>
-          <p>Recorrido en perspectiva 3D sobre el Distrito Central con el número de rutas servidas por colonia.</p>
+          <p>Recorrido en perspectiva 3D sobre el Distrito Central con el número de rutas servidas por colonia, isócronas, paradas tentativas y buses animados.</p>
         </div>
       </div>
 
@@ -753,21 +727,22 @@
 
         <div class="map3d-layers">
           <strong>Capas 3D Activas</strong>
-          <label><input type="checkbox" checked onchange="toggleLayer('densidad-3d', this.checked)"> Densidad Poblacional (hab/ha)</label>
-          <label><input type="checkbox" checked onchange="toggleLayer('rutas-servidas-3d', this.checked)"> N.º de Rutas Servidas</label>
-          <label><input type="checkbox" checked onchange="toggleLayer('isocronas-fill', this.checked)"> Isócronas (15 · 30 · 60 min)</label>
-          <label><input type="checkbox" checked onchange="toggleLayer('paradas-layer', this.checked)"> Paradas Tentativas</label>
-          <label><input type="checkbox" checked onchange="toggleLayer('rutas-line', this.checked); toggleLayer('rutas-glow', this.checked)"> Todas las Rutas (Red)</label>
+          <label><input type="checkbox" id="chkServidas" checked onchange="toggleLayer('rutas-servidas-3d', this.checked); updateLegend();"> N.º de Rutas Servidas</label>
+          <label><input type="checkbox" id="chkIsocronas" onchange="toggleLayer('isocronas-fill', this.checked); toggleLayer('isocronas-line', this.checked); updateLegend();"> Isócronas (15 · 30 · 60 min)</label>
+          <label><input type="checkbox" id="chkParadas" checked onchange="toggleLayer('paradas-layer', this.checked); updateLegend();"> Paradas Tentativas</label>
+          <label><input type="checkbox" id="chkRutas" checked onchange="toggleLayer('rutas-line', this.checked); toggleLayer('rutas-glow', this.checked); updateLegend();"> Todas las Rutas (Red)</label>
         </div>
 
         <div id="map3d"></div>
+
+        <!-- Leyenda dinámica -->
+        <div id="map3dLegend" style="position:absolute;bottom:18px;left:14px;z-index:10;background:rgba(255,255,255,0.95);color:#0f172a;padding:0.75rem 0.95rem;border-radius:8px;font-size:0.76rem;box-shadow:0 4px 16px rgba(0,0,0,0.18);border:1px solid #e2e8f0;max-width:250px;line-height:1.45;"></div>
 
         <div class="map3d-status" id="map3dStatus">Cargando capas desde data/...</div>
       </div>
     </div>
   </section>
 
-  <!-- BLOQUE 3: LINEAMIENTOS DE ABORDAJE -->
   <section class="section-band bg-alt" id="lineamientos">
     <div class="container">
       <div class="section-head gsap-head">
@@ -798,7 +773,6 @@
     </div>
   </section>
 
-  <!-- BLOQUE 4: VISOR INTERACTIVO -->
   <section class="section-band bg-white" id="visor">
     <div class="container">
       <div class="section-head gsap-head">
@@ -807,9 +781,7 @@
           <h2>Visor Cartográfico Interactivo</h2>
           <p>Filtrá tu ruta, activá o desactivá la capa de barrios y colonias atendidas, revisá las paradas tentativas y medí el tiempo de caminata hasta el punto de abordaje.</p>
         </div>
-        <a href="mapa.html" target="_blank" rel="noopener" class="btn btn-primary">
-          ↗ Abrir visor en pantalla completa
-        </a>
+        <a href="mapa.html" target="_blank" rel="noopener" class="btn btn-primary">↗ Abrir visor en pantalla completa</a>
       </div>
 
       <div class="visor-wrapper gsap-card">
@@ -821,17 +793,11 @@
           </div>
           <span>Fuente: OpenStreetMap · MapLibre GL JS</span>
         </div>
-        <iframe
-          class="visor-frame"
-          src="mapa.html"
-          title="Visor Interactivo de Rutas Transporte Universitario UNAH"
-          loading="lazy">
-        </iframe>
+        <iframe class="visor-frame" src="mapa.html" title="Visor Interactivo de Rutas Transporte Universitario UNAH" loading="lazy"></iframe>
       </div>
     </div>
   </section>
 
-  <!-- BLOQUE 5: METODOLOGÍA -->
   <section class="section-band bg-alt" id="metodologia">
     <div class="container">
       <div class="section-head gsap-head">
@@ -862,7 +828,6 @@
     </div>
   </section>
 
-  <!-- BLOQUE 6: TABLA DE RUTAS -->
   <section class="section-band bg-white" id="rutas">
     <div class="container">
       <div class="section-head gsap-head">
@@ -912,7 +877,6 @@
     </div>
   </section>
 
-  <!-- PIE DE PÁGINA -->
   <footer>
     <div class="container footer-inner">
       <div>
@@ -928,9 +892,6 @@
   </footer>
 
   <script>
-    // ==============================
-    // GSAP & ANIMACIONES DE SCROLL
-    // ==============================
     gsap.registerPlugin(ScrollTrigger);
 
     gsap.to("#scroll-progress", {
@@ -939,9 +900,7 @@
       scrollTrigger: { trigger: "body", start: "top top", end: "bottom bottom", scrub: 0.2 }
     });
 
-    gsap.from(".hero-anim", {
-      y: 28, opacity: 0, duration: 0.85, stagger: 0.14, ease: "power3.out"
-    });
+    gsap.from(".hero-anim", { y: 28, opacity: 0, duration: 0.85, stagger: 0.14, ease: "power3.out" });
 
     gsap.from(".gsap-kpi", {
       y: 24, opacity: 0, duration: 0.65, stagger: 0.1, ease: "power2.out",
@@ -994,7 +953,7 @@
     }
 
     // ==============================
-    // MAPA 3D + TODAS LAS CAPAS (DATA/)
+    // MAPA 3D + CAPAS CON LEYENDA Y POPUPS
     // ==============================
     const UNAH_CENTER = [-87.1631, 14.0846];
     let is3D = true;
@@ -1002,9 +961,7 @@
     let orbitActive = false;
     let orbitFrame = null;
 
-    // Nombres de tus archivos dentro de la carpeta data/
     const FILES = {
-      densidad: 'data/Densidad_Pob_habha.geojson',
       rutasServidas: 'data/Colonias_Servidas_n_de_rutas.geojson',
       rutas: 'data/RutasEvaluadas.geojson',
       isocronas: 'data/Isocronas_Acumuladas (15,30 y 60).geojson',
@@ -1043,6 +1000,55 @@
       }
     }
 
+    function updateLegend() {
+      const box = document.getElementById('map3dLegend');
+      if (!box) return;
+      const parts = [];
+
+      if (document.getElementById('chkServidas')?.checked) {
+        parts.push(`
+          <div style="margin-bottom:8px;">
+            <strong style="display:block;color:#0f2c59;margin-bottom:3px;">N.º de Rutas por Colonia</strong>
+            <div style="display:flex;align-items:center;gap:6px;margin:2px 0;"><span style="width:13px;height:10px;background:#fef08a;border:1px solid #cbd5e1;display:inline-block;border-radius:2px;"></span> 1 ruta</div>
+            <div style="display:flex;align-items:center;gap:6px;margin:2px 0;"><span style="width:13px;height:10px;background:#facc15;border:1px solid #cbd5e1;display:inline-block;border-radius:2px;"></span> 2 – 3 rutas</div>
+            <div style="display:flex;align-items:center;gap:6px;margin:2px 0;"><span style="width:13px;height:10px;background:#f97316;border:1px solid #cbd5e1;display:inline-block;border-radius:2px;"></span> 4 – 5 rutas</div>
+            <div style="display:flex;align-items:center;gap:6px;margin:2px 0;"><span style="width:13px;height:10px;background:#dc2626;border:1px solid #cbd5e1;display:inline-block;border-radius:2px;"></span> 6 o más rutas</div>
+          </div>
+        `);
+      }
+
+      if (document.getElementById('chkIsocronas')?.checked) {
+        parts.push(`
+          <div style="margin-bottom:8px;">
+            <strong style="display:block;color:#0f2c59;margin-bottom:3px;">Isócronas (Caminata)</strong>
+            <div style="display:flex;align-items:center;gap:6px;margin:2px 0;"><span style="width:13px;height:10px;background:#22c55e;opacity:0.75;display:inline-block;border-radius:2px;"></span> 15 min a pie</div>
+            <div style="display:flex;align-items:center;gap:6px;margin:2px 0;"><span style="width:13px;height:10px;background:#eab308;opacity:0.75;display:inline-block;border-radius:2px;"></span> 30 min a pie</div>
+            <div style="display:flex;align-items:center;gap:6px;margin:2px 0;"><span style="width:13px;height:10px;background:#ef4444;opacity:0.75;display:inline-block;border-radius:2px;"></span> 60 min a pie</div>
+          </div>
+        `);
+      }
+
+      if (document.getElementById('chkParadas')?.checked) {
+        parts.push(`
+          <div style="display:flex;align-items:center;gap:6px;margin:2px 0;">
+            <span style="width:10px;height:10px;background:#fff;border:2px solid #0f2c59;border-radius:50%;display:inline-block;"></span> Parada tentativa
+          </div>
+        `);
+      }
+
+      if (document.getElementById('chkRutas')?.checked) {
+        parts.push(`
+          <div style="display:flex;align-items:center;gap:6px;margin:4px 0 0;">
+            <span style="width:14px;height:3px;background:#1d4ed8;display:inline-block;border-radius:2px;"></span> Corredor de ruta (15)
+          </div>
+        `);
+      }
+
+      box.innerHTML = parts.length > 0
+        ? parts.join('') + `<div style="margin-top:6px;font-size:0.7rem;color:#475569;border-top:1px solid #e2e8f0;padding-top:4px;">💡 Haz clic en una zona o parada para ver el detalle.</div>`
+        : 'Enciende una capa para ver su información.';
+    }
+
     async function tryFetchJSON(url) {
       try {
         const res = await fetch(url);
@@ -1052,53 +1058,36 @@
       }
     }
 
+    function pickBestKey(props, preferred, excludeRegex) {
+      const keys = Object.keys(props || {});
+      for (const name of preferred) {
+        const found = keys.find(k => k.toLowerCase() === name.toLowerCase());
+        if (found) return found;
+      }
+      return keys.find(k => typeof props[k] === 'number' && !excludeRegex.test(k)) || null;
+    }
+
     map3d.on('load', async () => {
       const statusEl = document.getElementById('map3dStatus');
       const loaded = [];
 
-      // Marcador principal: UNAH · CU
       const unahEl = document.createElement('div');
       unahEl.style.cssText = 'background:#eab308;color:#071630;font-weight:900;font-size:11px;padding:4px 8px;border-radius:6px;border:2px solid #071630;box-shadow:0 4px 12px rgba(0,0,0,0.3);';
       unahEl.textContent = 'UNAH · CU';
       new maplibregl.Marker({ element: unahEl }).setLngLat(UNAH_CENTER).addTo(map3d);
 
-      // 1. Densidad Poblacional (3D fill-extrusion)
-      const densidadData = await tryFetchJSON(FILES.densidad);
-      if (densidadData) {
-        loaded.push('Densidad 3D');
-        map3d.addSource('densidad-src', { type: 'geojson', data: densidadData });
-        map3d.addLayer({
-          id: 'densidad-3d',
-          type: 'fill-extrusion',
-          source: 'densidad-src',
-          paint: {
-            'fill-extrusion-color': [
-              'step', ['coalesce', ['get', 'densidad_hab_ha'], ['get', 'hab_ha'], ['get', 'densidad'], ['get', 'pob_sum'], 0],
-              '#deebf7', 10, '#9ecae1', 50, '#4292c6', 100, '#08519c', 200, '#08306b'
-            ],
-            'fill-extrusion-height': [
-              'interpolate', ['linear'], ['coalesce', ['get', 'densidad_hab_ha'], ['get', 'hab_ha'], ['get', 'densidad'], ['get', 'pob_sum'], 0],
-              0, 30, 50, 180, 100, 380, 200, 700, 400, 1100
-            ],
-            'fill-extrusion-opacity': 0.8
-          }
-        });
-      }
-
-      // 2. Número de Rutas Servidas (3D fill-extrusion con detección automática de campo)
-      const servidasData = (await tryFetchJSON(FILES.rutasServidas)) || densidadData;
+      // 1. N.º de Rutas Servidas
+      const servidasData = await tryFetchJSON(FILES.rutasServidas);
       if (servidasData && servidasData.features?.length) {
         loaded.push('Rutas servidas');
-
-        const sampleProps = servidasData.features[0].properties || {};
-        const valKey =
-          ['n_rutas', 'num_rutas', 'rutas', 'NUMPOINTS', 'count', 'cantidad', 'Join_Count', 'total']
-            .find(k => k in sampleProps) ||
-          Object.keys(sampleProps).find(k => typeof sampleProps[k] === 'number');
-
-        console.log('Columnas de rutasServidas:', Object.keys(sampleProps), '→ Usando:', valKey);
-
-        const valExpr = valKey ? ['to-number', ['coalesce', ['get', valKey], 0]] : 1;
+        const sample = servidasData.features[0].properties || {};
+        const countKey = pickBestKey(
+          sample,
+          ['n_rutas', 'num_rutas', 'rutas_serv', 'cantidad', 'count', 'NUMPOINTS', 'Join_Count', 'total', 'rutas'],
+          /^(id|fid|objectid|gid|codigo|cod|shape|area|perim)/i
+        );
+        const nameKey = Object.keys(sample).find(k => /colonia|barrio|nombre|name/i.test(k));
+        const valExpr = countKey ? ['to-number', ['coalesce', ['get', countKey], 0]] : 1;
 
         map3d.addSource('rutas-servidas-src', { type: 'geojson', data: servidasData });
         map3d.addLayer({
@@ -1107,42 +1096,64 @@
           source: 'rutas-servidas-src',
           layout: { visibility: 'visible' },
           paint: {
-            'fill-extrusion-color': [
-              'step', valExpr,
-              '#fde047', 2, '#facc15', 4, '#f97316', 6, '#dc2626'
-            ],
-            'fill-extrusion-height': [
-              'interpolate', ['linear'], valExpr,
-              0, 60, 1, 140, 3, 350, 5, 650, 8, 950
-            ],
-            'fill-extrusion-opacity': 0.85
+            'fill-extrusion-color': ['step', valExpr, '#fef08a', 2, '#facc15', 4, '#f97316', 6, '#dc2626'],
+            'fill-extrusion-height': ['interpolate', ['linear'], valExpr, 0, 20, 1, 90, 2, 180, 4, 340, 6, 520, 10, 750],
+            'fill-extrusion-opacity': 0.82
           }
         });
+
+        map3d.on('click', 'rutas-servidas-3d', (e) => {
+          const p = e.features[0].properties || {};
+          const col = nameKey ? p[nameKey] : 'Colonia / Barrio';
+          const n = countKey ? p[countKey] : 'N/D';
+          new maplibregl.Popup().setLngLat(e.lngLat).setHTML(`<strong>${col}</strong><br>Rutas servidas: <b>${n}</b>`).addTo(map3d);
+        });
+        map3d.on('mouseenter', 'rutas-servidas-3d', () => map3d.getCanvas().style.cursor = 'pointer');
+        map3d.on('mouseleave', 'rutas-servidas-3d', () => map3d.getCanvas().style.cursor = '');
       }
 
-      // 3. Isócronas (15, 30, 60 min)
+      // 2. Isócronas (15, 30, 60 min)
       const isoData = await tryFetchJSON(FILES.isocronas);
-      if (isoData) {
+      if (isoData && isoData.features?.length) {
         loaded.push('Isócronas');
+        const isoSample = isoData.features[0].properties || {};
+        const timeKey = pickBestKey(
+          isoSample,
+          ['isomax', 'tiempo', 'minutos', 'min', 'time', 'value', 'AA_MINS'],
+          /^(id|fid|objectid|area|perim)/i
+        );
+        const timeExpr = timeKey ? ['to-number', ['coalesce', ['get', timeKey], 30]] : 30;
+
         map3d.addSource('isocronas-src', { type: 'geojson', data: isoData });
         map3d.addLayer({
           id: 'isocronas-fill',
           type: 'fill',
           source: 'isocronas-src',
+          layout: { visibility: 'none' },
           paint: {
-            'fill-color': [
-              'match', ['coalesce', ['get', 'isomax'], ['get', 'tiempo'], ['get', 'minutos'], 30],
-              15, '#22c55e',
-              30, '#eab308',
-              60, '#ef4444',
-              '#38bdf8'
-            ],
-            'fill-opacity': 0.22
+            'fill-color': ['step', timeExpr, '#22c55e', 20, '#eab308', 45, '#ef4444'],
+            'fill-opacity': 0.32
           }
+        });
+        map3d.addLayer({
+          id: 'isocronas-line',
+          type: 'line',
+          source: 'isocronas-src',
+          layout: { visibility: 'none' },
+          paint: {
+            'line-color': ['step', timeExpr, '#15803d', 20, '#a16207', 45, '#b91c1c'],
+            'line-width': 1.5
+          }
+        });
+
+        map3d.on('click', 'isocronas-fill', (e) => {
+          const p = e.features[0].properties || {};
+          const mins = timeKey ? p[timeKey] : 'N/D';
+          new maplibregl.Popup().setLngLat(e.lngLat).setHTML(`<strong>Isócrona Peatonal</strong><br>Tiempo estimado a pie: <b>${mins} min</b>`).addTo(map3d);
         });
       }
 
-      // 4. Todas las Rutas juntas + Animación de buses
+      // 3. Rutas + Buses animados
       const rutasData = await tryFetchJSON(FILES.rutas);
       if (rutasData && rutasData.features) {
         loaded.push(`${rutasData.features.length} rutas`);
@@ -1161,21 +1172,11 @@
         });
 
         map3d.addSource('rutas-src', { type: 'geojson', data: rutasData });
-        map3d.addLayer({
-          id: 'rutas-glow',
-          type: 'line',
-          source: 'rutas-src',
-          paint: { 'line-color': ['get', 'color'], 'line-width': 6, 'line-opacity': 0.28 }
-        });
-        map3d.addLayer({
-          id: 'rutas-line',
-          type: 'line',
-          source: 'rutas-src',
-          paint: { 'line-color': ['get', 'color'], 'line-width': 2.8 }
-        });
+        map3d.addLayer({ id: 'rutas-glow', type: 'line', source: 'rutas-src', paint: { 'line-color': ['get', 'color'], 'line-width': 6, 'line-opacity': 0.28 } });
+        map3d.addLayer({ id: 'rutas-line', type: 'line', source: 'rutas-src', paint: { 'line-color': ['get', 'color'], 'line-width': 2.8 } });
       }
 
-      // 5. Paradas Tentativas
+      // 4. Paradas Tentativas
       const paradasData = await tryFetchJSON(FILES.paradas);
       if (paradasData) {
         loaded.push('Paradas');
@@ -1184,16 +1185,10 @@
           id: 'paradas-layer',
           type: 'circle',
           source: 'paradas-src',
-          paint: {
-            'circle-radius': 4.5,
-            'circle-color': '#ffffff',
-            'circle-stroke-width': 2,
-            'circle-stroke-color': '#0f2c59'
-          }
+          paint: { 'circle-radius': 4.5, 'circle-color': '#ffffff', 'circle-stroke-width': 2, 'circle-stroke-color': '#0f2c59' }
         });
       }
 
-      // Buses animados sobre todas las rutas cargadas
       if (busTracks.length > 0) {
         const getBusGeoJSON = () => ({
           type: 'FeatureCollection',
@@ -1205,18 +1200,8 @@
         });
 
         map3d.addSource('buses-animados', { type: 'geojson', data: getBusGeoJSON() });
-        map3d.addLayer({
-          id: 'buses-halo',
-          type: 'circle',
-          source: 'buses-animados',
-          paint: { 'circle-radius': 10, 'circle-color': ['get', 'color'], 'circle-opacity': 0.35 }
-        });
-        map3d.addLayer({
-          id: 'buses-dot',
-          type: 'circle',
-          source: 'buses-animados',
-          paint: { 'circle-radius': 5.5, 'circle-color': '#ffffff', 'circle-stroke-width': 2.5, 'circle-stroke-color': ['get', 'color'] }
-        });
+        map3d.addLayer({ id: 'buses-halo', type: 'circle', source: 'buses-animados', paint: { 'circle-radius': 10, 'circle-color': ['get', 'color'], 'circle-opacity': 0.35 } });
+        map3d.addLayer({ id: 'buses-dot', type: 'circle', source: 'buses-animados', paint: { 'circle-radius': 5.5, 'circle-color': '#ffffff', 'circle-stroke-width': 2.5, 'circle-stroke-color': ['get', 'color'] } });
 
         function animateBuses() {
           if (busesRunning) {
@@ -1228,9 +1213,8 @@
         animateBuses();
       }
 
-      statusEl.textContent = loaded.length > 0
-        ? `Capas activas: ${loaded.join(' · ')}`
-        : 'Revisa que los nombres en FILES coincidan con los de data/';
+      updateLegend();
+      statusEl.textContent = loaded.length > 0 ? `Capas activas: ${loaded.join(' · ')}` : 'Sin capas cargadas';
     });
 
     function togglePitch3D() {
