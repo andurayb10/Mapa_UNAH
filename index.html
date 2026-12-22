@@ -1,1487 +1,1062 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistema de Transporte Universitario (PUM) | UNAH - Geoportal y Movilidad</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  
-  <!-- GSAP & ScrollTrigger -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transporte Universitario UNAH · Encontrá tu ruta hacia Ciudad Universitaria</title>
+<meta name="description" content="15 rutas, 250 colonias y 37 paradas del transporte universitario gratuito de la UNAH. Buscá tu colonia y descubrí qué ruta te sirve.">
+<meta name="theme-color" content="#071630">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_HN">
+<meta property="og:title" content="Transporte Universitario UNAH · Encontrá tu ruta">
+<meta property="og:description" content="Buscá tu colonia y mirá qué ruta gratuita te lleva a Ciudad Universitaria. Mapa 3D, paradas e isócronas a pie.">
+<meta property="og:url" content="https://andurayb10.github.io/Mapa_UNAH/">
+<meta property="og:image" content="https://andurayb10.github.io/Mapa_UNAH/Mapas_Rutas/miniaturas/rutas.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f2c59'/%3E%3Ctext x='32' y='43' font-size='30' font-weight='900' text-anchor='middle' fill='%23eab308' font-family='Arial'%3EU%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+:root{
+  /* Colores institucionales UNAH (sin cambios) */
+  --unah-blue:#0f2c59; --unah-blue-deep:#071630; --unah-blue-mid:#1d4ed8;
+  --unah-gold:#eab308; --unah-gold-bright:#facc15;
+  --bg-white:#ffffff; --bg-alt:#f1f5f9; --text-main:#0f172a; --text-muted:#475569; --border:#e2e8f0;
+  --radius:12px; --shadow:0 4px 20px rgba(15,23,42,.07); --shadow-lg:0 18px 50px rgba(7,22,48,.22);
+  --nav-h:68px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 12px)}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--text-main);background:var(--bg-white);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+[hidden]{display:none!important}
+a{color:var(--unah-blue-mid)}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--unah-gold-bright);outline-offset:2px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.container{max-width:1200px;margin:0 auto;padding:0 1.5rem}
+#scroll-progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--unah-gold);z-index:2000}
 
-  <!-- MapLibre GL JS (Visualización 3D) -->
-  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
-  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+/* ---------- Encabezado ---------- */
+header.top{position:sticky;top:0;z-index:1000;background:var(--unah-blue-deep);color:#fff;border-bottom:3px solid var(--unah-gold)}
+.nav-container{max-width:1200px;margin:0 auto;padding:.7rem 1.5rem;height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.brand{display:flex;align-items:center;gap:.75rem;text-decoration:none;color:#fff;min-width:0}
+.brand-badge{display:inline-flex;align-items:center;gap:.4rem;background:var(--unah-gold);color:var(--unah-blue-deep);font-weight:800;font-size:.72rem;letter-spacing:.04em;padding:.35rem .6rem;border-radius:8px;white-space:nowrap}
+.brand-title{display:block;font-weight:700;font-size:.95rem;line-height:1.15}
+.brand-sub{display:block;font-size:.72rem;color:#94a3b8;line-height:1.2}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 0 rgba(22,163,74,.6);animation:pulse 2s infinite;display:inline-block}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+nav ul{list-style:none;display:flex;align-items:center;gap:.2rem}
+nav a{color:#cbd5e1;text-decoration:none;font-size:.86rem;font-weight:600;padding:.5rem .75rem;border-radius:8px;transition:.2s;display:block}
+nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+nav a.active{color:var(--unah-blue-deep);background:var(--unah-gold-bright)}
+nav a.nav-cta{background:var(--unah-gold);color:var(--unah-blue-deep);font-weight:800;margin-left:.4rem}
+nav a.nav-cta:hover{background:var(--unah-gold-bright)}
+.menu-toggle{display:none;background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;font-size:1.2rem;border-radius:8px;width:42px;height:42px}
 
-  <style>
-    :root {
-      --unah-blue: #0f2c59;
-      --unah-blue-deep: #071630;
-      --unah-blue-mid: #1d4ed8;
-      --unah-gold: #eab308;
-      --unah-gold-bright: #facc15;
-      --bg-white: #ffffff;
-      --bg-alt: #f1f5f9;
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --border: #e2e8f0;
-      --radius: 10px;
-      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
-    }
+/* ---------- Botones y etiquetas ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;font-weight:700;font-size:.92rem;padding:.8rem 1.3rem;border-radius:10px;text-decoration:none;border:2px solid transparent;transition:.2s;cursor:pointer}
+.btn-primary{background:var(--unah-gold);color:var(--unah-blue-deep)}
+.btn-primary:hover{background:var(--unah-gold-bright);transform:translateY(-1px)}
+.btn-outline{border-color:rgba(255,255,255,.45);color:#fff;background:transparent}
+.btn-outline:hover{background:rgba(255,255,255,.1)}
+.btn-blue{background:var(--unah-blue);color:#fff}.btn-blue:hover{background:var(--unah-blue-mid)}
+.btn-ghost{background:#fff;border-color:var(--border);color:var(--unah-blue)}.btn-ghost:hover{border-color:var(--unah-blue);background:#f8fafc}
+.btn-sm{padding:.5rem .85rem;font-size:.8rem;border-radius:8px}
+.pill{display:inline-block;background:rgba(250,204,21,.14);border:1px solid rgba(250,204,21,.45);color:var(--unah-gold-bright);font-size:.78rem;font-weight:700;padding:.35rem .85rem;border-radius:999px}
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      color: var(--text-main);
-      background: var(--bg-white);
-      line-height: 1.6;
-      overflow-x: hidden;
-    }
+/* ---------- Hero ---------- */
+.hero{position:relative;color:#fff;background:radial-gradient(1100px 500px at 85% -10%,rgba(29,78,216,.55),transparent 60%),linear-gradient(160deg,var(--unah-blue-deep),var(--unah-blue));padding:4.2rem 0 6.8rem;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(to bottom,#000 30%,transparent);-webkit-mask-image:linear-gradient(to bottom,#000 30%,transparent)}
+.hero-grid{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:3rem;align-items:center}
+.hero h1{font-size:clamp(2rem,4.2vw,3.15rem);line-height:1.1;font-weight:900;letter-spacing:-.02em;margin:1rem 0}
+.highlight{color:var(--unah-gold-bright)}
+.hero p.lead{color:#cbd5e1;font-size:1.06rem;max-width:56ch}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.5rem}
 
-    #scroll-progress {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 3px;
-      width: 0%;
-      background: var(--unah-gold);
-      z-index: 2000;
-    }
+/* Buscador de ruta */
+.finder{margin-top:1.6rem;background:#fff;color:var(--text-main);border-radius:16px;padding:1.1rem 1.2rem 1.2rem;box-shadow:var(--shadow-lg);max-width:640px}
+.finder label.fl{display:flex;align-items:center;gap:.5rem;font-weight:800;font-size:.95rem;color:var(--unah-blue);margin-bottom:.55rem}
+.finder-box{position:relative}
+.finder input{width:100%;font:inherit;font-size:1rem;padding:.9rem 1rem .9rem 2.8rem;border:2px solid var(--border);border-radius:12px;outline:none;transition:.2s;background:#f8fafc}
+.finder input:focus{border-color:var(--unah-blue-mid);background:#fff;box-shadow:0 0 0 4px rgba(29,78,216,.12)}
+.finder .ico{position:absolute;left:.95rem;top:50%;transform:translateY(-50%);font-size:1.1rem;pointer-events:none}
+.sugg{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);max-height:290px;overflow:auto;display:none}
+.sugg.open{display:block}
+.sugg [role=option]{display:flex;justify-content:space-between;gap:.6rem;align-items:center;padding:.6rem .9rem;font-size:.9rem;cursor:pointer;border-bottom:1px solid #f1f5f9}
+.sugg [role=option]:last-child{border:0}
+.sugg [role=option][aria-selected=true],.sugg [role=option]:hover{background:#eff6ff}
+.sugg small{color:var(--text-muted);white-space:nowrap}
+.try{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.7rem;font-size:.78rem;color:var(--text-muted)}
+.try button{background:#f1f5f9;border:1px solid var(--border);color:var(--unah-blue);font-size:.76rem;font-weight:600;padding:.25rem .6rem;border-radius:999px}
+.try button:hover{background:#e2e8f0}
+.result{margin-top:.9rem;border-top:1px dashed var(--border);padding-top:.9rem;display:none}
+.result.show{display:block;animation:rise .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.result h3{font-size:1.02rem;color:var(--unah-blue)}
+.result .sub{font-size:.84rem;color:var(--text-muted);margin:.15rem 0 .7rem}
+.result .none{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:.7rem .85rem;font-size:.86rem}
+.rchips{display:flex;flex-direction:column;gap:.45rem}
+.rchip{--c:#003366;display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;background:color-mix(in srgb,var(--c) 8%,#fff);border:1px solid color-mix(in srgb,var(--c) 40%,#fff);border-left:6px solid var(--c);border-radius:10px;padding:.5rem .75rem;transition:.15s}
+.rchip:hover{transform:translateX(3px);background:color-mix(in srgb,var(--c) 15%,#fff)}
+.rchip b{font-size:.95rem;color:var(--text-main)}
+.rchip span{font-size:.78rem;color:var(--text-muted)}
+.rchip em{margin-left:auto;font-style:normal;font-size:.76rem;font-weight:700;color:var(--unah-blue-mid);white-space:nowrap}
 
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 1.5rem;
-    }
+/* Radar animado */
+.route-radar-card{background:rgba(7,22,48,.55);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:1.2rem;backdrop-filter:blur(6px);box-shadow:var(--shadow-lg)}
+.radar-header{display:flex;justify-content:space-between;gap:.5rem;font-size:.74rem;font-weight:700;color:#cbd5e1;margin-bottom:.7rem}
+.tag-live{display:inline-flex;align-items:center;gap:.4rem;color:#86efac}
+.route-svg{width:100%;height:auto}
+.route-dash{stroke-dasharray:6 7;animation:dash 1.6s linear infinite}.route-dash-slow{stroke-dasharray:4 8;animation:dash 3s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-26}}
+.stop-pulse{transform-origin:432px 45px;animation:ping 2s infinite}
+@keyframes ping{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.6);opacity:0}}
+.radar-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4rem;font-size:.78rem;color:#94a3b8;margin-top:.7rem}
+.radar-footer strong{color:var(--unah-gold-bright)}
 
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      background: var(--unah-blue-deep);
-      color: #fff;
-      border-bottom: 3px solid var(--unah-gold);
-    }
-    .nav-container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0.9rem 1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.85rem;
-      text-decoration: none;
-      color: #fff;
-    }
-    .brand-badge {
-      background: var(--unah-gold);
-      color: var(--unah-blue-deep);
-      font-weight: 900;
-      padding: 0.4rem 0.75rem;
-      border-radius: 6px;
-      font-size: 0.88rem;
-      letter-spacing: 0.5px;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      white-space: nowrap;
-    }
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      background: #16a34a;
-      border-radius: 50%;
-      display: inline-block;
-      animation: pulseGreen 1.8s infinite;
-    }
-    @keyframes pulseGreen {
-      0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.7); }
-      70% { box-shadow: 0 0 0 6px rgba(22, 163, 74, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
-    }
+/* ---------- KPIs ---------- */
+.band-kpi{margin-top:-3.6rem;position:relative;z-index:5}
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.9rem}
+.kpi-card{background:#fff;border-radius:var(--radius);padding:1.1rem 1.1rem 1rem;box-shadow:var(--shadow);border:1px solid var(--border);border-top:4px solid var(--unah-blue)}
+.kpi-card.gold{border-top-color:var(--unah-gold)}
+.kpi-num{font-size:1.65rem;font-weight:900;color:var(--unah-blue);line-height:1.1;letter-spacing:-.02em}
+.kpi-num small{font-size:.9rem;font-weight:700;color:var(--text-muted)}
+.kpi-label{font-size:.82rem;font-weight:700;margin-top:.3rem}
+.kpi-sub{font-size:.74rem;color:var(--text-muted);line-height:1.35;margin-top:.1rem}
 
-    .brand-title { font-weight: 700; font-size: 1.05rem; line-height: 1.2; }
-    .brand-sub { font-size: 0.75rem; color: #cbd5e1; display: block; font-weight: 400; }
+/* ---------- Secciones ---------- */
+.section-band{padding:5rem 0}
+.bg-alt{background:var(--bg-alt)}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:1.5rem;flex-wrap:wrap;margin-bottom:2rem}
+.section-head>div{max-width:760px}
+.section-tag{display:inline-flex;align-items:center;gap:.5rem;font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--unah-blue-mid)}
+.section-tag::before{content:"";width:22px;height:3px;background:var(--unah-gold);border-radius:2px}
+.section-head h2{font-size:clamp(1.55rem,3vw,2.2rem);line-height:1.15;color:var(--unah-blue);margin:.35rem 0 .5rem;letter-spacing:-.015em}
+.section-head p{color:var(--text-muted)}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
 
-    nav ul {
-      list-style: none;
-      display: flex;
-      gap: 1.75rem;
-      align-items: center;
-    }
-    nav a {
-      color: #e2e8f0;
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 600;
-      transition: color 0.2s;
-      white-space: nowrap;
-    }
-    nav a:not(.nav-cta):hover { color: var(--unah-gold); }
+/* ---------- Explorador ---------- */
+.explorer{display:grid;grid-template-columns:330px 1fr;gap:1rem;align-items:stretch}
+.panel{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;max-height:720px}
+.panel-sec{padding:.9rem 1rem;border-bottom:1px solid var(--border)}
+.panel-sec:last-child{border:0}
+.panel h3{font-size:.7rem;text-transform:uppercase;letter-spacing:.09em;color:var(--text-muted);margin-bottom:.55rem;font-weight:800}
+.rlist{display:flex;flex-direction:column;gap:3px;max-height:250px;overflow:auto;margin:0 -.3rem;padding:0 .3rem}
+.ritem{--c:#003366;display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:8px;padding:.38rem .5rem;font-size:.84rem;transition:.15s}
+.ritem:hover{background:#f1f5f9}
+.ritem i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.ritem b{font-weight:800;color:var(--unah-blue);min-width:22px}
+.ritem span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ritem small{color:var(--text-muted);font-size:.74rem}
+.ritem[aria-pressed=true]{background:color-mix(in srgb,var(--c) 11%,#fff);border-color:color-mix(in srgb,var(--c) 55%,#fff)}
+.ritem.all i{background:conic-gradient(#e6194b,#f58231,#c9a000,#2e9e44,#1f9bd6,#911eb4,#e6194b)}
+.switch{display:flex;align-items:center;gap:.6rem;font-size:.85rem;padding:.28rem 0;cursor:pointer}
+.switch input{appearance:none;width:36px;height:20px;border-radius:999px;background:#cbd5e1;position:relative;transition:.2s;flex:none;cursor:pointer}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch input:checked{background:var(--unah-blue)}.switch input:checked::after{left:18px}
+.switch small{display:block;color:var(--text-muted);font-size:.72rem;line-height:1.2}
+.seg{display:flex;background:#f1f5f9;border-radius:9px;padding:3px;gap:2px;margin:.35rem 0 .2rem}
+.seg button{flex:1;border:0;background:transparent;font-size:.76rem;font-weight:700;padding:.35rem .2rem;border-radius:7px;color:var(--text-muted)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--unah-blue);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.tools button{background:#f8fafc;border:1px solid var(--border);border-radius:8px;font-size:.76rem;font-weight:600;padding:.45rem .3rem;color:var(--unah-blue)}
+.tools button:hover{background:#eef2ff}.tools button[aria-pressed=true]{background:var(--unah-blue);color:#fff;border-color:var(--unah-blue)}
+.mapwrap{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow);min-height:560px;background:#dbe5f1}
+#map3d{position:absolute;inset:0}
+.legend{position:absolute;left:12px;bottom:12px;z-index:5;background:rgba(255,255,255,.96);border:1px solid var(--border);border-radius:10px;padding:.65rem .8rem;font-size:.74rem;box-shadow:0 4px 16px rgba(0,0,0,.18);max-width:230px;line-height:1.4}
+.legend strong{display:block;color:var(--unah-blue);margin:.1rem 0 .2rem;font-size:.74rem}
+.legend .row{display:flex;align-items:center;gap:.45rem;margin:2px 0}
+.legend .sw{width:14px;height:10px;border-radius:2px;border:1px solid rgba(0,0,0,.15);flex:none}
+.legend .hint{margin-top:.4rem;border-top:1px solid var(--border);padding-top:.35rem;color:var(--text-muted);font-size:.7rem}
+.map-status{position:absolute;right:12px;bottom:12px;z-index:5;background:rgba(7,22,48,.82);color:#e2e8f0;font-size:.7rem;padding:.3rem .65rem;border-radius:999px;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-card{position:absolute;left:12px;top:12px;z-index:6;width:min(310px,calc(100% - 70px));background:#fff;border-radius:12px;box-shadow:var(--shadow-lg);border-left:6px solid var(--c,#003366);padding:.75rem .9rem;display:none}
+.map-card.show{display:block;animation:rise .3s ease}
+.map-card h4{font-size:.98rem;color:var(--unah-blue);line-height:1.2}
+.map-card .st{display:flex;gap:.9rem;margin:.45rem 0;font-size:.78rem;color:var(--text-muted)}.map-card .st b{display:block;color:var(--text-main);font-size:.95rem}
+.map-card .acts{display:flex;gap:.4rem;flex-wrap:wrap}
+.map-loading{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:linear-gradient(135deg,#e8eef7,#f6f8fb);color:var(--text-muted);font-size:.9rem;text-align:center;padding:1rem}
+.map-loading.hide{display:none}
+.spin{width:34px;height:34px;border:4px solid #cbd5e1;border-top-color:var(--unah-blue);border-radius:50%;margin:0 auto .7rem;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.maplibregl-popup-content{border-radius:12px;padding:.85rem 1rem;font-family:inherit;font-size:.84rem;box-shadow:var(--shadow-lg);max-width:270px}
+.pp h4{font-size:.95rem;color:var(--unah-blue);margin-bottom:.25rem}
+.pp .badges{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.35rem}
+.badge{--c:#003366;display:inline-flex;align-items:center;gap:.3rem;font-size:.7rem;font-weight:800;color:var(--text-main);background:color-mix(in srgb,var(--c) 12%,#fff);border:1px solid color-mix(in srgb,var(--c) 50%,#fff);padding:.1rem .45rem;border-radius:999px}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
 
-    .nav-cta {
-      background: var(--unah-gold);
-      color: var(--unah-blue-deep) !important;
-      padding: 0.5rem 1.05rem;
-      border-radius: 6px;
-      font-weight: 700 !important;
-      transition: background 0.2s, transform 0.2s;
-      white-space: nowrap;
-    }
-    .nav-cta:hover {
-      background: var(--unah-gold-bright);
-      transform: translateY(-1px);
-    }
+/* ---------- Rutas ---------- */
+.toolbar{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;margin-bottom:1.2rem}
+.toolbar input[type=search]{flex:1;min-width:220px;font:inherit;font-size:.92rem;padding:.65rem .9rem;border:1.5px solid var(--border);border-radius:10px;outline:none;background:#fff}
+.toolbar input:focus,.toolbar select:focus{border-color:var(--unah-blue-mid)}
+.toolbar select{font:inherit;font-size:.88rem;padding:.65rem .8rem;border:1.5px solid var(--border);border-radius:10px;background:#fff;color:var(--text-main)}
+.toolbar .seg{margin:0;min-width:170px}
+.count-note{font-size:.82rem;color:var(--text-muted)}
+.route-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+.rcard{--c:#003366;background:#fff;border:1px solid var(--border);border-top:5px solid var(--c);border-radius:var(--radius);padding:1rem 1.05rem;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:.7rem;transition:.2s}
+.rcard:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(15,23,42,.13)}
+.rcard-h{display:flex;align-items:center;gap:.7rem}
+.rnum{background:var(--c);color:#fff;font-weight:900;font-size:1rem;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex:none;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.rcard h3{font-size:1.02rem;line-height:1.2;color:var(--unah-blue)}
+.rcard .meta{font-size:.76rem;color:var(--text-muted)}
+.rstats{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;text-align:center}
+.rstats div{background:#f8fafc;border:1px solid var(--border);border-radius:9px;padding:.4rem .2rem}
+.rstats b{display:block;font-size:1.02rem;color:var(--unah-blue)}.rstats span{font-size:.68rem;color:var(--text-muted)}
+.cov{font-size:.74rem;color:var(--text-muted)}
+.cov-bar{height:8px;background:#e8edf4;border-radius:6px;overflow:hidden;margin-top:.25rem}
+.cov-fill{height:100%;background:linear-gradient(90deg,var(--unah-blue),var(--c));border-radius:6px;width:0;transition:width 1s ease}
+.rcard .acts{display:flex;gap:.45rem;margin-top:auto}.rcard .acts .btn{flex:1}
+.table-box{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;display:none}
+.table-box.show{display:block}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th{background:var(--unah-blue);color:#fff;text-align:left;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;padding:.8rem 1rem}
+td{padding:.7rem 1rem;border-bottom:1px solid var(--border);font-size:.9rem}
+tbody tr:hover{background:#f8fafc}
+.badge-ruta{--c:#003366;display:inline-block;background:var(--c);color:#fff;font-weight:800;font-size:.78rem;padding:.2rem .6rem;border-radius:7px;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.empty{grid-column:1/-1;text-align:center;color:var(--text-muted);padding:2rem}
 
-    .menu-toggle {
-      display: none;
-      background: rgba(255,255,255,0.1);
-      border: 1px solid rgba(255,255,255,0.2);
-      color: #fff;
-      padding: 0.45rem 0.7rem;
-      border-radius: 6px;
-      font-size: 1.15rem;
-      cursor: pointer;
-    }
+/* ---------- Requisitos ---------- */
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}
+.step{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:1.3rem;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.step .n{position:absolute;right:.9rem;top:.3rem;font-size:3.6rem;font-weight:900;color:rgba(15,44,89,.07)}
+.step .ic{width:46px;height:46px;border-radius:12px;background:var(--unah-gold);display:grid;place-items:center;font-size:1.4rem;margin-bottom:.7rem}
+.step h3{color:var(--unah-blue);font-size:1.05rem;margin-bottom:.3rem}.step p{color:var(--text-muted);font-size:.9rem}
+.checklist{margin-top:1.4rem;background:linear-gradient(135deg,var(--unah-blue),var(--unah-blue-deep));color:#fff;border-radius:16px;padding:1.4rem 1.5rem;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:center;box-shadow:var(--shadow-lg)}
+.checklist h3{font-size:1.15rem;margin-bottom:.2rem}.checklist p{color:#cbd5e1;font-size:.88rem}
+.checklist ul{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.checklist label{display:flex;align-items:center;gap:.7rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:.6rem .8rem;font-size:.9rem;cursor:pointer;transition:.2s}
+.checklist label:hover{background:rgba(255,255,255,.14)}
+.checklist input{width:20px;height:20px;accent-color:var(--unah-gold);flex:none}
+.checklist label:has(input:checked){background:rgba(234,179,8,.2);border-color:var(--unah-gold)}
+.ready{margin-top:.2rem;font-weight:800;color:var(--unah-gold-bright);min-height:1.4em}
 
-    .hero {
-      background: linear-gradient(135deg, var(--unah-blue-deep) 0%, var(--unah-blue) 100%);
-      color: #fff;
-      padding: 4.5rem 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.25fr 0.95fr;
-      gap: 3rem;
-      align-items: center;
-    }
-    .pill {
-      display: inline-block;
-      background: rgba(234, 179, 8, 0.15);
-      border: 1px solid rgba(234, 179, 8, 0.5);
-      color: #fde047;
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 0.35rem 0.85rem;
-      border-radius: 4px;
-      margin-bottom: 1.1rem;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-    }
-    .hero h1 {
-      font-size: clamp(1.9rem, 3.4vw, 2.75rem);
-      font-weight: 900;
-      line-height: 1.16;
-      margin-bottom: 1.1rem;
-      letter-spacing: -0.02em;
-    }
-    .hero h1 span.highlight { color: var(--unah-gold); }
-    .hero p {
-      color: #cbd5e1;
-      font-size: 1.02rem;
-      margin-bottom: 1.85rem;
-      max-width: 600px;
-    }
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.9rem;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.8rem 1.4rem;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 0.92rem;
-      text-decoration: none;
-      cursor: pointer;
-      border: none;
-      transition: background 0.2s, transform 0.2s;
-    }
-    .btn:hover { transform: translateY(-2px); }
-    .btn-primary {
-      background: var(--unah-gold);
-      color: var(--unah-blue-deep);
-    }
-    .btn-primary:hover { background: var(--unah-gold-bright); }
-    .btn-outline {
-      background: transparent;
-      color: #fff;
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
-    }
-    .btn-outline:hover { background: rgba(255, 255, 255, 0.1); }
+/* ---------- FAQ ---------- */
+.faq{max-width:860px;display:flex;flex-direction:column;gap:.6rem}
+.faq details{background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.faq summary{list-style:none;cursor:pointer;padding:1rem 1.2rem;font-weight:700;color:var(--unah-blue);display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:1.4rem;font-weight:400;color:var(--unah-gold);transition:.2s;line-height:1}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details[open]{border-color:var(--unah-gold)}
+.faq .ans{padding:0 1.2rem 1.1rem;color:var(--text-muted);font-size:.93rem}
+.faq .ans p+p{margin-top:.5rem}
 
-    .route-radar-card {
-      background: rgba(7, 22, 48, 0.8);
-      border: 1px solid rgba(234, 179, 8, 0.4);
-      border-radius: var(--radius);
-      padding: 1.4rem;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
-    }
-    .radar-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.76rem;
-      color: #94a3b8;
-      margin-bottom: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      font-weight: 700;
-    }
-    .radar-header span.tag-live {
-      color: #fde047;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-    .route-svg {
-      width: 100%;
-      height: 115px;
-      display: block;
-    }
-    .route-dash {
-      stroke-dasharray: 8 6;
-      animation: dashFlow 18s linear infinite;
-    }
-    .route-dash-slow {
-      stroke-dasharray: 6 6;
-      animation: dashFlow 26s linear infinite;
-    }
-    @keyframes dashFlow { to { stroke-dashoffset: -300; } }
-    .stop-pulse {
-      transform-origin: center;
-      animation: stopPing 2.4s infinite ease-out;
-    }
-    @keyframes stopPing {
-      0% { opacity: 0.9; r: 4; }
-      100% { opacity: 0; r: 15; }
-    }
-    .radar-footer {
-      margin-top: 0.75rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.8rem;
-      color: #cbd5e1;
-    }
+/* ---------- Metodología ---------- */
+.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;position:relative}
+.phase{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:1.3rem;box-shadow:var(--shadow);border-top:4px solid var(--unah-blue)}
+.phase.gold{border-top-color:var(--unah-gold)}
+.phase .tag{font-size:.7rem;font-weight:800;letter-spacing:.07em;color:var(--unah-blue-mid);text-transform:uppercase}
+.phase h3{color:var(--unah-blue);margin:.3rem 0 .45rem;font-size:1.05rem}
+.phase p{color:var(--text-muted);font-size:.9rem}
+.stack{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1.3rem}
+.stack span{background:#fff;border:1px solid var(--border);border-radius:999px;padding:.3rem .8rem;font-size:.78rem;font-weight:700;color:var(--unah-blue)}
 
-    .band-kpi {
-      background: var(--bg-alt);
-      padding: 3rem 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 1.25rem;
-    }
-    .kpi-card {
-      background: var(--bg-white);
-      border-radius: var(--radius);
-      padding: 1.5rem;
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--unah-blue);
-      box-shadow: var(--shadow);
-    }
-    .kpi-card.gold { border-left-color: var(--unah-gold); }
-    .kpi-num { font-size: 1.95rem; font-weight: 900; color: var(--unah-blue); line-height: 1.1; }
-    .kpi-label { font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin-top: 0.4rem; }
-    .kpi-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem; }
+/* ---------- Galería ---------- */
+.maps-gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.1rem}
+.map-gallery-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:.2s;display:flex;flex-direction:column}
+.map-gallery-card:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(15,23,42,.14)}
+.map-thumb{width:100%;aspect-ratio:4/3;object-fit:cover;background:#e2e8f0;cursor:zoom-in;border-bottom:1px solid var(--border)}
+.map-card-body{padding:.85rem 1rem 1rem;display:flex;flex-direction:column;gap:.5rem;flex:1}
+.map-card-title{font-weight:800;color:var(--unah-blue);font-size:.95rem;line-height:1.25}
+.map-card-desc{font-size:.8rem;color:var(--text-muted)}
+.map-card-actions{display:flex;gap:.45rem;margin-top:auto}
+.map-card-actions .btn{flex:1}
+dialog{margin:auto;border:0;border-radius:16px;padding:0;max-width:min(1100px,94vw);width:100%;box-shadow:var(--shadow-lg);background:#fff;color:var(--text-main)}
+dialog::backdrop{background:rgba(7,22,48,.72);backdrop-filter:blur(3px)}
+.dlg-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 1.2rem;border-bottom:1px solid var(--border)}
+.dlg-head h3{color:var(--unah-blue);font-size:1.05rem}
+.dlg-x{border:0;background:#f1f5f9;width:36px;height:36px;border-radius:50%;font-size:1.1rem}
+#lbDlg{background:#0b1220}#lbDlg .dlg-head{background:var(--unah-blue-deep);border-color:#1e293b}#lbDlg .dlg-head h3{color:#fff}
+#lbDlg img{max-height:78vh;width:auto;margin:0 auto;object-fit:contain}
+.lb-foot{display:flex;gap:.6rem;justify-content:center;padding:.8rem;background:var(--unah-blue-deep)}
 
-    .section-band {
-      padding: 4.5rem 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .section-band.bg-white { background: var(--bg-white); }
-    .section-band.bg-alt { background: var(--bg-alt); }
+/* Detalle de ruta */
+#routeDlg{max-width:min(760px,94vw)}
+.dlg-body{padding:1.2rem;max-height:75vh;overflow:auto}
+.dlg-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-bottom:1rem}
+.dlg-kpis div{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:.55rem;text-align:center}
+.dlg-kpis b{display:block;font-size:1.2rem;color:var(--unah-blue)}.dlg-kpis span{font-size:.7rem;color:var(--text-muted)}
+.dlg-body h4{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin:1rem 0 .5rem}
+.stops{list-style:none;display:flex;flex-direction:column;gap:.4rem;position:relative}
+.stops li{display:flex;gap:.7rem;align-items:flex-start;font-size:.9rem;padding:.5rem .7rem;background:#f8fafc;border:1px solid var(--border);border-radius:10px}
+.stops .tp{font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:.15rem .5rem;border-radius:6px;background:var(--unah-blue);color:#fff;white-space:nowrap;margin-top:2px}
+.stops .tp.salida{background:var(--unah-gold);color:var(--unah-blue-deep)}
+.stops small{display:block;color:var(--text-muted);font-size:.76rem}
+.colchips{display:flex;flex-wrap:wrap;gap:.35rem}
+.colchips span{font-size:.76rem;background:#fff;border:1px solid var(--border);border-radius:999px;padding:.18rem .6rem}
+.colchips input{width:100%;font:inherit;font-size:.85rem;padding:.5rem .7rem;border:1.5px solid var(--border);border-radius:9px;margin-bottom:.3rem}
+.dlg-foot{display:flex;gap:.5rem;flex-wrap:wrap;padding:.9rem 1.2rem;border-top:1px solid var(--border);background:#f8fafc}
+.muted{color:var(--text-muted)}
 
-    .section-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 1.25rem;
-      margin-bottom: 2.25rem;
-      padding-bottom: 1rem;
-      border-bottom: 2px solid var(--border);
-    }
-    .section-tag {
-      display: inline-block;
-      font-size: 0.76rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--unah-blue-mid);
-      margin-bottom: 0.3rem;
-    }
-    .section-head h2 {
-      font-size: 1.75rem;
-      font-weight: 800;
-      color: var(--unah-blue);
-      letter-spacing: -0.01em;
-    }
-    .section-head p {
-      color: var(--text-muted);
-      max-width: 720px;
-      font-size: 0.96rem;
-      margin-top: 0.35rem;
-    }
+/* ---------- Pie ---------- */
+footer{background:var(--unah-blue-deep);color:#cbd5e1;border-top:4px solid var(--unah-gold);padding:2.6rem 0 1.6rem;font-size:.86rem}
+.footer-inner{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:2rem}
+footer strong{color:#fff}footer a{color:var(--unah-gold-bright);text-decoration:none}footer a:hover{text-decoration:underline}
+footer h5{color:#fff;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.6rem}
+footer ul{list-style:none;display:flex;flex-direction:column;gap:.35rem}
+.foot-bottom{margin-top:1.8rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.78rem;color:#94a3b8}
+.fab{position:fixed;right:16px;bottom:16px;z-index:900;display:flex;flex-direction:column;gap:.5rem}
+.fab a,.fab button{width:48px;height:48px;border-radius:50%;border:0;display:grid;place-items:center;font-size:1.3rem;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.28);transition:.2s}
+.fab .wa{background:#22c55e;color:#fff}.fab .up{background:var(--unah-gold);color:var(--unah-blue-deep);opacity:0;pointer-events:none}.fab .up.show{opacity:1;pointer-events:auto}
+.fab a:hover,.fab button:hover{transform:scale(1.08)}
 
-    .map3d-shell {
-      position: relative;
-      border-radius: var(--radius);
-      overflow: hidden;
-      border: 1px solid var(--border);
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
-      background: #0f172a;
-    }
-    #map3d {
-      width: 100%;
-      height: 540px;
-    }
-    .map3d-controls {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      z-index: 10;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-    .map3d-btn {
-      background: rgba(7, 22, 48, 0.9);
-      color: #fff;
-      border: 1px solid rgba(234, 179, 8, 0.5);
-      padding: 0.45rem 0.85rem;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      backdrop-filter: blur(6px);
-      transition: all 0.2s;
-    }
-    .map3d-btn:hover, .map3d-btn.active {
-      background: var(--unah-gold);
-      color: var(--unah-blue-deep);
-    }
-    .map3d-layers {
-      position: absolute;
-      top: 58px;
-      left: 14px;
-      z-index: 10;
-      background: rgba(7, 22, 48, 0.9);
-      color: #fff;
-      padding: 0.75rem 0.9rem;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      border: 1px solid rgba(234, 179, 8, 0.45);
-      backdrop-filter: blur(6px);
-    }
-    .map3d-layers strong {
-      display: block;
-      color: #fde047;
-      margin-bottom: 0.4rem;
-    }
-    .map3d-layers label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin: 4px 0;
-      cursor: pointer;
-    }
-    .map3d-status {
-      position: absolute;
-      bottom: 18px;
-      right: 14px;
-      z-index: 10;
-      background: rgba(7, 22, 48, 0.88);
-      color: #fde047;
-      padding: 0.4rem 0.75rem;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
+/* ---------- Responsive ---------- */
+@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(3,1fr)}.explorer{grid-template-columns:290px 1fr}}
+@media(max-width:960px){
+  .hero-grid{grid-template-columns:1fr}.route-radar-card{display:none}
+  .timeline,.grid-3,.checklist,.footer-inner{grid-template-columns:1fr}
+  .explorer{display:flex;flex-direction:column;gap:.8rem}
+  .panel{display:contents}
+  .panel-sec{background:#fff;border:1px solid var(--border)!important;border-radius:var(--radius);box-shadow:var(--shadow)}
+  .panel-sec:nth-child(1){order:1;padding:.7rem .8rem}
+  .mapwrap{order:2;min-height:0;height:68vh;max-height:620px}
+  .panel-sec:nth-child(2){order:3}.panel-sec:nth-child(3){order:4}
+  .panel-sec:nth-child(1) h3{margin-bottom:.4rem}
+  .rlist{flex-direction:row;overflow-x:auto;max-height:none;gap:.4rem;padding-bottom:.35rem;margin:0;scroll-snap-type:x proximity}
+  .ritem{flex:none;width:auto;white-space:nowrap;border:1px solid var(--border);border-radius:999px;padding:.4rem .75rem;scroll-snap-align:start;background:#fff}
+  .ritem small{display:none}.ritem span{overflow:visible}
+  .fab a,.fab button{width:42px;height:42px;font-size:1.1rem}
+  .menu-toggle{display:block}
+  nav{position:absolute;left:0;right:0;top:var(--nav-h);background:var(--unah-blue-deep);border-bottom:3px solid var(--unah-gold)}
+  nav ul{display:none;flex-direction:column;align-items:stretch;padding:.6rem 1rem 1rem;gap:.2rem}
+  nav ul.open{display:flex}nav a.nav-cta{margin:.4rem 0 0;text-align:center}
+}
+@media(max-width:640px){
+  .container{padding:0 1.05rem}.hero{padding:2.6rem 0 6.2rem}.section-band{padding:3.4rem 0}
+  .kpi-grid{grid-template-columns:1fr 1fr}.kpi-card:last-child{grid-column:1/-1}
+  .brand-sub{display:none}.brand-title{font-size:.86rem}
+  .dlg-kpis{grid-template-columns:1fr 1fr}.legend{max-width:170px;font-size:.68rem}.map-status{display:none}
+  .toolbar .seg{width:100%}
+  .map-card{padding:.5rem .7rem;width:calc(100% - 64px)}.map-card h4{font-size:.86rem}.map-card .st{margin:.25rem 0;gap:.7rem}.map-card .st b{font-size:.85rem}.map-card .acts .btn{padding:.35rem .6rem;font-size:.72rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
 
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.5rem;
-    }
-    .classic-card {
-      background: var(--bg-white);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.75rem;
-      box-shadow: var(--shadow);
-    }
-    .bg-white .classic-card { background: var(--bg-alt); }
-    .card-badge {
-      display: inline-block;
-      background: var(--unah-blue);
-      color: #fff;
-      font-weight: 700;
-      font-size: 0.74rem;
-      padding: 0.28rem 0.65rem;
-      border-radius: 4px;
-      margin-bottom: 0.85rem;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-    }
-    .card-badge.gold {
-      background: var(--unah-gold);
-      color: var(--unah-blue-deep);
-    }
-    .classic-card h3 {
-      font-size: 1.12rem;
-      margin-bottom: 0.6rem;
-      color: var(--unah-blue);
-    }
-    .classic-card p {
-      font-size: 0.92rem;
-      color: var(--text-muted);
-    }
-
-    .visor-wrapper {
-      background: var(--bg-white);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-      overflow: hidden;
-    }
-    .visor-toolbar {
-      background: var(--unah-blue);
-      padding: 0.85rem 1.25rem;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-      font-size: 0.85rem;
-      color: #e2e8f0;
-    }
-    .visor-tips { display: flex; flex-wrap: wrap; gap: 1.25rem; }
-    .visor-tips span strong { color: var(--unah-gold); }
-    .visor-frame {
-      width: 100%;
-      height: 680px;
-      border: none;
-      display: block;
-      background: #e2e8f0;
-    }
-
-    .table-box {
-      background: var(--bg-white);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      overflow: hidden;
-    }
-    .table-controls {
-      padding: 1.15rem 1.4rem;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      background: #f8fafc;
-    }
-    .table-controls input {
-      padding: 0.6rem 0.95rem;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 0.9rem;
-      width: 320px;
-      max-width: 100%;
-    }
-    .table-controls input:focus {
-      outline: none;
-      border-color: var(--unah-blue-mid);
-    }
-    .table-scroll { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-      text-align: left;
-    }
-    thead { background: var(--unah-blue); color: #fff; }
-    th, td { padding: 0.9rem 1.2rem; border-bottom: 1px solid var(--border); }
-    tbody tr:nth-child(even) { background: #f8fafc; }
-    tbody tr:hover { background: #eff6ff; }
-    .badge-ruta {
-      background: #e0e7ff;
-      color: #1e3a8a;
-      font-weight: 800;
-      padding: 0.25rem 0.65rem;
-      border-radius: 4px;
-      font-size: 0.82rem;
-      display: inline-block;
-    }
-    .cov-bar-wrap {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-    }
-    .cov-bar {
-      width: 80px;
-      height: 7px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .cov-fill {
-      height: 100%;
-      background: var(--unah-blue-mid);
-      border-radius: 999px;
-    }
-
-    footer {
-      background: var(--unah-blue-deep);
-      color: #cbd5e1;
-      padding: 3rem 0;
-      font-size: 0.88rem;
-      border-top: 4px solid var(--unah-gold);
-    }
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 1.5rem;
-      align-items: center;
-    }
-    footer strong { color: #fff; }
-    footer a { color: var(--unah-gold); text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
-
-    @media (max-width: 1100px) {
-      nav ul { gap: 0.9rem; }
-      nav a { font-size: 0.82rem; }
-      .nav-cta { padding: 0.45rem 0.75rem; }
-    }
-    @media (max-width: 960px) {
-      .hero-grid { grid-template-columns: 1fr; gap: 2rem; }
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .grid-3 { grid-template-columns: 1fr; }
-      .visor-frame { height: 540px; }
-      #map3d { height: 420px; }
-    }
-    @media (max-width: 720px) {
-      .menu-toggle { display: block; }
-      nav ul {
-        display: none;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        background: var(--unah-blue-deep);
-        flex-direction: column;
-        padding: 1rem 1.5rem 1.5rem;
-        border-bottom: 2px solid var(--unah-gold);
-        align-items: flex-start;
-      }
-      nav ul.open { display: flex; }
-      .kpi-grid { grid-template-columns: 1fr; }
-    }
-    /* GALERÍA DISEÑO DE MAPAS */
-    .maps-gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 1.5rem;
-    }
-    .map-gallery-card {
-      background: var(--bg-white);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .map-gallery-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
-    }
-    .map-thumb {
-      width: 100%;
-      height: 210px;
-      object-fit: cover;
-      cursor: pointer;
-      background: #e2e8f0;
-      display: block;
-    }
-    .map-card-body {
-      padding: 1rem 1.15rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-    }
-    .map-card-title {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--unah-blue);
-      word-break: break-word;
-    }
-    .map-card-actions {
-      display: flex;
-      gap: 0.4rem;
-      flex-shrink: 0;
-    }
-    .map-mini-btn {
-      background: var(--unah-blue);
-      color: #fff;
-      border: none;
-      border-radius: 5px;
-      padding: 0.35rem 0.65rem;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .map-mini-btn.gold {
-      background: var(--unah-gold);
-      color: var(--unah-blue-deep);
-    }
-    /* Lightbox */
-    #mapLightbox {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 3000;
-      background: rgba(7, 22, 48, 0.92);
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      padding: 1.5rem;
-      gap: 1rem;
-    }
-    #mapLightbox.open { display: flex; }
-    #mapLightbox img {
-      max-width: 95vw;
-      max-height: 80vh;
-      border-radius: 8px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-    }
-  </style>
+</style>
 </head>
 <body>
+<a href="#contenido" class="sr-only">Saltar al contenido</a>
+<div id="scroll-progress"></div>
 
-  <div id="scroll-progress"></div>
+<header class="top">
+  <div class="nav-container">
+    <a href="#inicio" class="brand" aria-label="Ir al inicio">
+      <span class="brand-badge"><span class="live-dot"></span> UNAH · PUM</span>
+      <span>
+        <span class="brand-title">Transporte Universitario Gratuito</span>
+        <span class="brand-sub">Geoportal de Rutas y Movilidad · Distrito Central</span>
+      </span>
+    </a>
+    <button class="menu-toggle" id="menuBtn" aria-label="Abrir menú" aria-expanded="false" aria-controls="navList">☰</button>
+    <nav aria-label="Navegación principal">
+      <ul id="navList">
+        <li><a href="#inicio" data-sec="inicio">Inicio</a></li>
+        <li><a href="#explorador" data-sec="explorador">Mapa</a></li>
+        <li><a href="#rutas" data-sec="rutas">Rutas</a></li>
+        <li><a href="#requisitos" data-sec="requisitos">Cómo abordar</a></li>
+        <li><a href="#preguntas" data-sec="preguntas">Preguntas</a></li>
+        <li><a href="#proyecto" data-sec="proyecto">Proyecto</a></li>
+        <li><a href="#mapas" data-sec="mapas">Mapas</a></li>
+        <li><a href="mapa.html" target="_blank" rel="noopener" class="nav-cta">Visor completo ↗</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
 
-  <header>
-    <div class="nav-container">
-      <a href="#inicio" class="brand">
-        <span class="brand-badge"><span class="live-dot"></span> UNAH · PUM</span>
-        <div>
-          <span class="brand-title">Transporte Universitario Gratuito</span>
-          <span class="brand-sub">Geoportal de Rutas y Movilidad · Distrito Central</span>
+<main id="contenido">
+<!-- ================= HERO ================= -->
+<section class="hero" id="inicio">
+  <div class="container hero-grid">
+    <div>
+      <span class="pill">Programa Institucional «Mi Bienestar» · UNAH</span>
+      <h1>Encontrá tu ruta hacia <span class="highlight">Ciudad Universitaria</span></h1>
+      <p class="lead">Transporte gratuito para la comunidad estudiantil de Tegucigalpa y Comayagüela. Escribí el nombre de tu colonia y mirá qué rutas te sirven.</p>
+
+      <div class="finder" id="finder">
+        <label class="fl" for="finderInput">🔎 ¿Qué ruta me sirve?</label>
+        <div class="finder-box">
+          <span class="ico" aria-hidden="true">📍</span>
+          <input id="finderInput" type="text" autocomplete="off" placeholder="Escribí tu colonia o barrio"
+                 role="combobox" aria-expanded="false" aria-controls="finderList" aria-autocomplete="list">
+          <div class="sugg" id="finderList" role="listbox" aria-label="Colonias sugeridas"></div>
         </div>
-      </a>
-      <button class="menu-toggle" aria-label="Abrir menú" onclick="document.getElementById('navList').classList.toggle('open')">☰</button>
-      <nav>
-        <ul id="navList">
-          <li><a href="#mapa-3d" onclick="this.closest('ul').classList.remove('open')">Vista 3D</a></li>
-          <li><a href="#lineamientos" onclick="this.closest('ul').classList.remove('open')">Lineamientos</a></li>
-          <li><a href="#visor" onclick="this.closest('ul').classList.remove('open')">Visor Interactivo</a></li>
-          <li><a href="#metodologia" onclick="this.closest('ul').classList.remove('open')">Metodología</a></li>
-          <li><a href="#rutas" onclick="this.closest('ul').classList.remove('open')">15 Rutas</a></li>
-          <li><a href="#diseno-mapas" onclick="this.closest('ul').classList.remove('open')">Diseño Mapas</a></li>
-          <li><a href="mapa.html" target="_blank" rel="noopener" class="nav-cta" onclick="this.closest('ul').classList.remove('open')">Abrir Mapa ↗</a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
-
-  <section class="hero" id="inicio">
-    <div class="container hero-grid">
-      <div class="hero-content">
-        <span class="pill hero-anim">Programa Institucional «Mi Bienestar» · UNAH</span>
-        <h1 class="hero-anim">Conocé las <span class="highlight">rutas, paradas y cobertura</span> del transporte gratuito hacia Ciudad Universitaria</h1>
-        <p class="hero-anim">
-          Plataforma abierta de información geográfica desarrollada con OpenStreetMap y análisis espacial en R para ayudar a la comunidad estudiantil de Tegucigalpa y Comayagüela a planificar sus traslados de forma segura y gratuita.
-        </p>
-        <div class="hero-actions hero-anim">
-          <a href="#mapa-3d" class="btn btn-primary">🧊 Explorar Vista 3D</a>
-          <a href="#visor" class="btn btn-outline">🗺️ Ir al Visor Completo</a>
-        </div>
+        <div class="try" id="finderTry"><span>Probá con:</span></div>
+        <div class="result" id="finderResult" aria-live="polite"></div>
       </div>
 
-      <div class="route-radar-card hero-anim">
-        <div class="radar-header">
-          <span>Simulación de Corredores · Distrito Central</span>
-          <span class="tag-live"><span class="live-dot"></span> Flota en Movimiento</span>
-        </div>
-        <svg class="route-svg" viewBox="0 0 460 115" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path id="busRouteNorth" class="route-dash-slow" d="M 18 28 C 110 18, 220 55, 432 45" stroke="rgba(56, 189, 248, 0.55)" stroke-width="2.2" stroke-linecap="round"/>
-          <path id="busRouteSouth" class="route-dash-slow" d="M 28 96 C 140 92, 270 72, 432 45" stroke="rgba(250, 204, 21, 0.45)" stroke-width="2.2" stroke-linecap="round"/>
-          <path id="busRoutePath" class="route-dash" d="M 18 72 C 95 76, 135 32, 225 46 C 305 58, 345 34, 432 45" stroke="#eab308" stroke-width="3.5" stroke-linecap="round"/>
-          <circle cx="18" cy="72" r="5" fill="#0f2c59" stroke="#eab308" stroke-width="2.5"/>
-          <circle cx="136" cy="46" r="4.2" fill="#0f2c59" stroke="#ffffff" stroke-width="2"/>
-          <circle cx="272" cy="49" r="4.2" fill="#0f2c59" stroke="#ffffff" stroke-width="2"/>
-          <circle class="stop-pulse" cx="432" cy="45" r="6" fill="rgba(234,179,8,0.45)"/>
-          <circle cx="432" cy="45" r="6.5" fill="#eab308" stroke="#071630" stroke-width="2"/>
-          <text x="380" y="26" fill="#fde047" font-size="10.5" font-weight="700" font-family="Inter, sans-serif">UNAH · CU</text>
-          <text x="10" y="108" fill="#94a3b8" font-size="9.5" font-weight="600" font-family="Inter, sans-serif">Comayagüela / Colonias</text>
-          <g>
-            <rect x="-11" y="-7" width="22" height="14" rx="4" fill="#ffffff" stroke="#0f2c59" stroke-width="2"/>
-            <rect x="-7" y="-4" width="6" height="5" rx="1" fill="#1d4ed8"/>
-            <rect x="1" y="-4" width="6" height="5" rx="1" fill="#1d4ed8"/>
-            <animateMotion dur="6.5s" repeatCount="indefinite" rotate="auto"><mpath href="#busRoutePath"/></animateMotion>
-          </g>
-          <g>
-            <rect x="-9" y="-5.5" width="18" height="11" rx="3" fill="#38bdf8" stroke="#071630" stroke-width="1.5"/>
-            <animateMotion dur="9s" begin="1.2s" repeatCount="indefinite" rotate="auto"><mpath href="#busRouteNorth"/></animateMotion>
-          </g>
-          <g>
-            <rect x="-9" y="-5.5" width="18" height="11" rx="3" fill="#facc15" stroke="#071630" stroke-width="1.5"/>
-            <animateMotion dur="8s" begin="0.5s" repeatCount="indefinite" rotate="auto"><mpath href="#busRouteSouth"/></animateMotion>
-          </g>
-        </svg>
-        <div class="radar-footer">
-          <span>Red vial única: <strong>59.39 km</strong></span>
-          <span>Recorrido operativo: <strong>204.83 km</strong></span>
-        </div>
+      <div class="hero-actions">
+        <a href="#explorador" class="btn btn-primary">🗺️ Explorar el mapa</a>
+        <a href="#rutas" class="btn btn-outline">🚌 Ver las 15 rutas</a>
       </div>
     </div>
-  </section>
 
-  <section class="band-kpi" id="indicadores">
-    <div class="container">
-      <div class="kpi-grid">
-        <div class="kpi-card gsap-kpi">
-          <div class="kpi-num"><span class="counter" data-target="15">0</span> Rutas</div>
-          <div class="kpi-label">204.83 km de red activa</div>
-          <div class="kpi-sub">Conectando Tegucigalpa y Comayagüela</div>
-        </div>
-        <div class="kpi-card gold gsap-kpi">
-          <div class="kpi-num"><span class="counter" data-target="250">0</span> Colonias</div>
-          <div class="kpi-label">31.61% del Distrito Central</div>
-          <div class="kpi-sub">De 791 barrios y colonias oficiales</div>
-        </div>
-        <div class="kpi-card gsap-kpi">
-          <div class="kpi-num">~<span class="counter" data-target="20000">0</span></div>
-          <div class="kpi-label">Estudiantes beneficiados</div>
-          <div class="kpi-sub">43.4% de cobertura (Matrícula: 46,093)</div>
-        </div>
-        <div class="kpi-card gold gsap-kpi">
-          <div class="kpi-num">15 · 30 · 60m</div>
-          <div class="kpi-label">Isócronas peatonales</div>
-          <div class="kpi-sub">Modelado real de caminata con OSRM</div>
-        </div>
+    <div class="route-radar-card" aria-hidden="true">
+      <div class="radar-header">
+        <span>Simulación de corredores · Distrito Central</span>
+        <span class="tag-live"><span class="live-dot"></span> Flota en movimiento</span>
       </div>
-    </div>
-  </section>
-
-  <!-- VISUALIZACIÓN 3D -->
-  <section class="section-band bg-white" id="mapa-3d">
-    <div class="container">
-      <div class="section-head gsap-head">
-        <div>
-          <span class="section-tag">Exploración Volumétrica · MapLibre GL JS</span>
-          <h2>Visualización 3D</h2>
-          <p>Recorrido en perspectiva 3D sobre el Distrito Central con el número de rutas servidas por colonia, isócronas, paradas tentativas y buses animados.</p>
-        </div>
+      <svg class="route-svg" viewBox="0 0 460 115" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path id="busRouteNorth" class="route-dash-slow" d="M 18 28 C 110 18, 220 55, 432 45" stroke="rgba(56,189,248,0.55)" stroke-width="2.2" stroke-linecap="round"/>
+        <path id="busRouteSouth" class="route-dash-slow" d="M 28 96 C 140 92, 270 72, 432 45" stroke="rgba(250,204,21,0.45)" stroke-width="2.2" stroke-linecap="round"/>
+        <path id="busRoutePath" class="route-dash" d="M 18 72 C 95 76, 135 32, 225 46 C 305 58, 345 34, 432 45" stroke="#eab308" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="18" cy="72" r="5" fill="#0f2c59" stroke="#eab308" stroke-width="2.5"/>
+        <circle cx="136" cy="46" r="4.2" fill="#0f2c59" stroke="#ffffff" stroke-width="2"/>
+        <circle cx="272" cy="49" r="4.2" fill="#0f2c59" stroke="#ffffff" stroke-width="2"/>
+        <circle class="stop-pulse" cx="432" cy="45" r="6" fill="rgba(234,179,8,0.45)"/>
+        <circle cx="432" cy="45" r="6.5" fill="#eab308" stroke="#071630" stroke-width="2"/>
+        <text x="380" y="26" fill="#fde047" font-size="10.5" font-weight="700" font-family="Inter, sans-serif">UNAH · CU</text>
+        <text x="10" y="108" fill="#94a3b8" font-size="9.5" font-weight="600" font-family="Inter, sans-serif">Comayagüela / Colonias</text>
+        <g><rect x="-11" y="-7" width="22" height="14" rx="4" fill="#ffffff" stroke="#0f2c59" stroke-width="2"/><rect x="-7" y="-4" width="6" height="5" rx="1" fill="#1d4ed8"/><rect x="1" y="-4" width="6" height="5" rx="1" fill="#1d4ed8"/><animateMotion dur="6.5s" repeatCount="indefinite" rotate="auto"><mpath href="#busRoutePath"/></animateMotion></g>
+        <g><rect x="-9" y="-5.5" width="18" height="11" rx="3" fill="#38bdf8" stroke="#071630" stroke-width="1.5"/><animateMotion dur="9s" begin="1.2s" repeatCount="indefinite" rotate="auto"><mpath href="#busRouteNorth"/></animateMotion></g>
+        <g><rect x="-9" y="-5.5" width="18" height="11" rx="3" fill="#facc15" stroke="#071630" stroke-width="1.5"/><animateMotion dur="8s" begin="0.5s" repeatCount="indefinite" rotate="auto"><mpath href="#busRouteSouth"/></animateMotion></g>
+      </svg>
+      <div class="radar-footer">
+        <span>Red vial única: <strong>59.39 km</strong></span>
+        <span>Recorrido operativo: <strong id="radarKm">204.83 km</strong></span>
       </div>
-
-      <div class="map3d-shell gsap-card">
-        <div class="map3d-controls">
-          <button class="map3d-btn active" id="btnToggle3D" onclick="togglePitch3D()">🧊 Vista 3D</button>
-          <button class="map3d-btn active" id="btnToggleBuses" onclick="toggleBusAnim()">⏸ Pausar Buses</button>
-          <button class="map3d-btn" id="btnOrbit" onclick="toggleOrbit()">🔄 Rotar Cámara</button>
-          <button class="map3d-btn" onclick="resetCamera3D()">🎯 Centrar en UNAH</button>
-        </div>
-
-        <div class="map3d-layers">
-          <strong>Capas 3D Activas</strong>
-          <label><input type="checkbox" id="chkServidas" checked onchange="toggleLayer('rutas-servidas-3d', this.checked); updateLegend();"> N.º de Rutas Servidas</label>
-          <label><input type="checkbox" id="chkIsocronas" onchange="toggleLayer('isocronas-fill', this.checked); toggleLayer('isocronas-line', this.checked); updateLegend();"> Isócronas (15 · 30 · 60 min)</label>
-          <label><input type="checkbox" id="chkParadas" checked onchange="toggleLayer('paradas-layer', this.checked); updateLegend();"> Paradas Tentativas</label>
-          <label><input type="checkbox" id="chkRutas" checked onchange="toggleLayer('rutas-line', this.checked); toggleLayer('rutas-glow', this.checked); updateLegend();"> Todas las Rutas (Red)</label>
-        </div>
-
-        <div id="map3d"></div>
-
-        <!-- Leyenda dinámica -->
-        <div id="map3dLegend" style="position:absolute;bottom:18px;left:14px;z-index:10;background:rgba(255,255,255,0.95);color:#0f172a;padding:0.75rem 0.95rem;border-radius:8px;font-size:0.76rem;box-shadow:0 4px 16px rgba(0,0,0,0.18);border:1px solid #e2e8f0;max-width:250px;line-height:1.45;"></div>
-
-        <div class="map3d-status" id="map3dStatus">Cargando capas desde data/...</div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section-band bg-alt" id="lineamientos">
-    <div class="container">
-      <div class="section-head gsap-head">
-        <div>
-          <span class="section-tag">Normativa de Uso</span>
-          <h2>Requisitos y Lineamientos de Abordaje</h2>
-          <p>Disposiciones operativas del servicio gratuito de transporte universitario para garantizar traslados ordenados y seguros.</p>
-        </div>
-      </div>
-
-      <div class="grid-3">
-        <div class="classic-card gsap-card">
-          <span class="card-badge gold">Requisito 01</span>
-          <h3>Documentación Obligatoria</h3>
-          <p>Es indispensable presentar tu <strong>Carné Estudiantil vigente</strong> junto con tu <strong>Forma 03</strong> impresa o digital al momento de abordar la unidad.</p>
-        </div>
-        <div class="classic-card gsap-card">
-          <span class="card-badge">Requisito 02</span>
-          <h3>Capacidad por Autobús</h3>
-          <p>Cada unidad cuenta con un límite estricto de <strong>28 pasajeros sentados</strong> (flota de 26 unidades tipo Coaster). Por seguridad vial, no se permite viajar de pie.</p>
-        </div>
-        <div class="classic-card gsap-card">
-          <span class="card-badge gold">Requisito 03</span>
-          <h3>Puntualidad en Paradas</h3>
-          <p>Se recomienda acudir a tu parada tentativa con <strong>10 a 15 minutos de anticipación</strong> respecto al horario oficial de salida de cada corredor.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section-band bg-white" id="visor">
-    <div class="container">
-      <div class="section-head gsap-head">
-        <div>
-          <span class="section-tag">Cartografía Web Interactiva</span>
-          <h2>Visor Cartográfico Interactivo</h2>
-          <p>Filtrá tu ruta, activá o desactivá la capa de barrios y colonias atendidas, revisá las paradas tentativas y medí el tiempo de caminata hasta el punto de abordaje.</p>
-        </div>
-        <a href="mapa.html" target="_blank" rel="noopener" class="btn btn-primary">↗ Abrir visor en pantalla completa</a>
-      </div>
-
-      <div class="visor-wrapper gsap-card">
-        <div class="visor-toolbar">
-          <div class="visor-tips">
-            <span><strong>1.</strong> Elegí tu ruta en el panel izquierdo</span>
-            <span><strong>2.</strong> Encendé <em>Barrios</em> o <em>Colonias tocadas</em> por separado</span>
-            <span><strong>3.</strong> Activá las <em>Isócronas a pie</em> (15, 30 o 60 min)</span>
-          </div>
-          <span>Fuente: OpenStreetMap · MapLibre GL JS</span>
-        </div>
-        <iframe class="visor-frame" src="mapa.html" title="Visor Interactivo de Rutas Transporte Universitario UNAH" loading="lazy"></iframe>
-      </div>
-    </div>
-  </section>
-
-  <section class="section-band bg-alt" id="metodologia">
-    <div class="container">
-      <div class="section-head gsap-head">
-        <div>
-          <span class="section-tag">Ciencia de Datos Espaciales</span>
-          <h2>Sobre el Proyecto y Metodología Geoespacial</h2>
-          <p>Investigación aplicada desarrollada en la UNAH bajo estándares abiertos e Información Geográfica Voluntaria (VGI) para auditar y difundir el impacto del transporte universitario.</p>
-        </div>
-      </div>
-
-      <div class="grid-3">
-        <div class="classic-card gsap-card">
-          <span class="card-badge">FASE 1 · CAMPO Y OSM</span>
-          <h3>Levantamiento GPS y Ajuste Vial</h3>
-          <p>Registro en campo de trazas GPX de ida y regreso mediante <strong>OSMTracker</strong> y depuración topológica (<em>map-matching</em>) sobre la red vial de OpenStreetMap utilizando la plataforma abierta <strong>OHTLI</strong>.</p>
-        </div>
-        <div class="classic-card gsap-card">
-          <span class="card-badge gold">FASE 2 · ANÁLISIS EN R</span>
-          <h3>Cobertura Barrial e Isócronas</h3>
-          <p>Procesamiento vectorial en <strong>R (sf, tidyverse, osrm)</strong>: cálculo de longitudes (204.83 km), intersección con <em>buffer</em> de 20 m sobre 791 colonias del Distrito Central y modelado de caminata a 15, 30 y 60 minutos.</p>
-        </div>
-        <div class="classic-card gsap-card">
-          <span class="card-badge">FASE 3 · DATOS ABIERTOS</span>
-          <h3>Transferencia y Geoportal Web</h3>
-          <p>Publicación abierta sin licencias propietarias mediante <strong>MapLibre GL JS</strong>, teselas vectoriales de <strong>OpenFreeMap</strong> y despliegue continuo en <strong>GitHub Pages</strong> accesible desde cualquier celular.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section-band bg-white" id="rutas">
-    <div class="container">
-      <div class="section-head gsap-head">
-        <div>
-          <span class="section-tag">Inventario de Corredores</span>
-          <h2>Resumen Operativo de las 15 Rutas</h2>
-          <p>Indicadores espaciales de longitud, cantidad de colonias interceptadas (buffer de 20 m) y porcentaje de cobertura respecto a las 791 colonias del Distrito Central.</p>
-        </div>
-      </div>
-
-      <div class="table-box gsap-card">
-        <div class="table-controls">
-          <strong>Detalle por línea de servicio (III PAC 2026)</strong>
-          <input type="text" id="buscarRuta" placeholder="🔍 Buscar ruta (ej. Carrizal, Kennedy)..." onkeyup="filtrarTabla()" />
-        </div>
-        <div class="table-scroll">
-          <table id="tablaRutas">
-            <thead>
-              <tr>
-                <th>Ruta</th>
-                <th>Nombre del Corredor</th>
-                <th>Longitud (km)</th>
-                <th>Colonias Atendidas</th>
-                <th>Cobertura DC (%)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td><span class="badge-ruta">Ruta 01</span></td><td>Bulevar Morazán</td><td>6.62 km</td><td>30 colonias</td><td><div class="cov-bar-wrap"><span>3.81%</span><div class="cov-bar"><div class="cov-fill" data-width="48%"></div></div></div></td></tr>
-              <tr><td><span class="badge-ruta">Ruta 02</span></td><td>Kennedy</td><td>7.29 km</td><td>15 colonias</td><td><div class="cov-bar-wrap"><span>1.90%</span><div class="cov-bar"><div class="cov-fill" data-width="25%"></div></div></div></td></tr>
-              <tr><td><span class="badge-ruta">Ruta 03</span></td><td>Centro</td><td>8.07 km</td><td>23 colonias</td><td><div class="cov-bar-wrap"><span>2.92%</span><div class="cov-bar"><div class="cov-fill" data-width="38%"></div></div></div></td></tr>
-              <tr><td><span class="badge-ruta">Ruta 04</span></td><td>Villanueva</td><td>9.29 km</td><td>19 colonias</td><td><div class="cov-bar-wrap"><span>2.41%</span><div class="cov-bar"><div class="cov-fill" data-width="32%"></div></div></div></td></tr>
-              <tr><td><span class="badge-ruta">Ruta 05</span></td><td>Mercado San Pablo</td><td>9.47 km</td><td>33 colonias</td><td><div class="cov-bar-wrap"><span>4.19%</span><div class="cov-bar"><div class="cov-fill" data-width="55%"></div></div></div></td></tr>
-              <tr><td><span class="badge-ruta">Ruta 06</span></td><td>Camosa</td><td>10.01 km</td><td>38 colonias</td><td><div class="cov-bar-wrap"><span>4.82%</span><div class="cov-bar"><div class="cov-fill" data-width="63%"></div></div></div></td></tr>
-              <tr><td><span class="badge-ruta">Ruta 07</span></td><td>Ventu</td><td>10.17 km</td><td>39 colonias</td><td><div class="cov-bar-wrap"><span>4.95%</span><div class="cov-bar"><div class="cov-fill" data-width="65%"></div></div></div></td></tr>
-              <tr><td><span class="badge-ruta">Ruta 08</span></td><td>Mall Premier</td><td>11.61 km</td><td>35 colonias</td><td><div class="cov-bar-wrap"><span>4.44%</span><div class="cov-bar"><div class="cov-fill" data-width="58%"></div></div></div></td></tr>
-              <tr><td><span class="badge-ruta">Ruta 09</span></td><td>Plaza Loarque</td><td>11.65 km</td><td>32 colonias</td><td><div class="cov-bar-wrap"><span>4.06%</span><div class="cov-bar"><div class="cov-fill" data-width="53%"></div></div></div></td></tr>
-              <tr><td><span class="badge-ruta">Ruta 10</span></td><td>Cerro Grande (Zona 4)</td><td>11.76 km</td><td>31 colonias</td><td><div class="cov-bar-wrap"><span>3.90%</span><div class="cov-bar"><div class="cov-fill" data-width="51%"></div></div></div></td></tr>
-              <tr><td><span class="badge-ruta">Ruta 11</span></td><td>Arturo Quesada</td><td>15.06 km</td><td>58 colonias</td><td><div class="cov-bar-wrap"><span>7.36%</span><div class="cov-bar"><div class="cov-fill" data-width="96%"></div></div></div></td></tr>
-              <tr><td><span class="badge-ruta">Ruta 12</span></td><td>Puente Carrizal</td><td>15.45 km</td><td>60 colonias</td><td><div class="cov-bar-wrap"><span>7.62%</span><div class="cov-bar"><div class="cov-fill" data-width="100%"></div></div></div></td></tr>
-              <tr><td><span class="badge-ruta">Ruta 13</span></td><td>Anillo Periférico</td><td>20.69 km</td><td>47 colonias</td><td><div class="cov-bar-wrap"><span>5.97%</span><div class="cov-bar"><div class="cov-fill" data-width="78%"></div></div></div></td></tr>
-              <tr><td><span class="badge-ruta">Ruta 14</span></td><td>Valle de Ángeles</td><td>27.39 km</td><td>26 colonias</td><td><div class="cov-bar-wrap"><span>3.30%</span><div class="cov-bar"><div class="cov-fill" data-width="43%"></div></div></div></td></tr>
-              <tr><td><span class="badge-ruta">Ruta 15</span></td><td>Santa Ana (Desvío)</td><td>30.30 km</td><td>33 colonias</td><td><div class="cov-bar-wrap"><span>4.44%</span><div class="cov-bar"><div class="cov-fill" data-width="58%"></div></div></div></td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </section>
-<!-- DISEÑO DE MAPAS (CARPETA Mapas_Rutas) -->
-  <section class="section-band bg-alt" id="diseno-mapas">
-    <div class="container">
-      <div class="section-head gsap-head">
-        <div>
-          <span class="section-tag">Cartografía Estática · Salidas Gráficas</span>
-          <h2>Diseño de Mapas</h2>
-          <p>Colección de mapas temáticos y layouts finales exportados en alta resolución (PNG/JPG). Haz clic en cualquier mapa para ampliarlo o descargarlo.</p>
-        </div>
-      </div>
-
-      <div id="galeriaMapas" class="maps-gallery-grid">
-        <p style="color:var(--text-muted);">Cargando mapas desde <code>Mapas_Rutas/</code>...</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Visor pantalla completa (Lightbox) -->
-  <div id="mapLightbox" onclick="if(event.target===this) closeLightbox()">
-    <img id="lightboxImg" src="" alt="Vista previa del mapa" />
-    <div style="display:flex;gap:0.75rem;align-items:center;">
-      <span id="lightboxTitle" style="color:#fff;font-weight:700;font-size:0.95rem;"></span>
-      <a id="lightboxDownload" href="#" download class="btn btn-primary" style="padding:0.45rem 1rem;font-size:0.82rem;">⬇ Descargar</a>
-      <button onclick="closeLightbox()" class="btn btn-outline" style="padding:0.45rem 1rem;font-size:0.82rem;">✕ Cerrar</button>
     </div>
   </div>
-  <footer>
-    <div class="container footer-inner">
+</section>
+
+<!-- ================= KPIs ================= -->
+<section class="band-kpi" id="indicadores" aria-label="Indicadores clave">
+  <div class="container">
+    <div class="kpi-grid">
+      <div class="kpi-card reveal"><div class="kpi-num"><span class="counter" data-k="rutas">15</span> <small>rutas</small></div><div class="kpi-label"><span id="kpiKm">204.83</span> km de recorrido</div><div class="kpi-sub">Conectan Tegucigalpa y Comayagüela</div></div>
+      <div class="kpi-card gold reveal"><div class="kpi-num"><span class="counter" data-k="colonias">250</span> <small>colonias</small></div><div class="kpi-label"><span id="kpiPct">31.61</span>% del Distrito Central</div><div class="kpi-sub">De 791 barrios y colonias oficiales</div></div>
+      <div class="kpi-card reveal"><div class="kpi-num"><span class="counter" data-k="paradas">37</span> <small>paradas</small></div><div class="kpi-label">Paradas tentativas</div><div class="kpi-sub">Georreferenciadas en las rutas</div></div>
+      <div class="kpi-card gold reveal"><div class="kpi-num">~<span class="counter" data-target="20000">20000</span></div><div class="kpi-label">Estudiantes beneficiados</div><div class="kpi-sub">43.4% de cobertura (matrícula: 46,093)</div></div>
+      <div class="kpi-card reveal"><div class="kpi-num">15·30·60 <small>min</small></div><div class="kpi-label">Isócronas peatonales</div><div class="kpi-sub">Caminata hasta la ruta, modelada con OSRM</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EXPLORADOR ================= -->
+<section class="section-band" id="explorador">
+  <div class="container">
+    <div class="section-head reveal">
       <div>
-        <strong>Proyecto de Análisis Espacial · Transporte Universitario UNAH</strong><br />
-        Desarrollado por José Antonio Anduray Bonilla · Tegucigalpa, M.D.C., Honduras (2026)
+        <span class="section-tag">Mapa interactivo · 3D</span>
+        <h2>Explorá las rutas en el mapa</h2>
+        <p>Elegí una ruta para ver su recorrido, sus paradas y las colonias que atiende. Hacé clic sobre cualquier colonia o parada para ver el detalle.</p>
       </div>
-      <div>
-        Cartografía base: <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> &amp;
-        <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> ·
-        Código en <a href="https://github.com/andurayb10/Mapa_UNAH" target="_blank" rel="noopener">GitHub</a>
+      <a href="mapa.html" target="_blank" rel="noopener" class="btn btn-blue">↗ Abrir visor completo (barrios y colonias)</a>
+    </div>
+
+    <div class="explorer reveal">
+      <aside class="panel" aria-label="Controles del mapa">
+        <div class="panel-sec">
+          <h3>1 · Elegí tu ruta</h3>
+          <div class="rlist" id="routeList" role="group" aria-label="Rutas"></div>
+        </div>
+        <div class="panel-sec">
+          <h3>2 · Capas</h3>
+          <label class="switch"><input type="checkbox" id="chkServidas" checked><span>Colonias atendidas<small>La altura indica cuántas rutas pasan</small></span></label>
+          <label class="switch"><input type="checkbox" id="chkRutas" checked><span>Recorrido de las rutas</span></label>
+          <label class="switch"><input type="checkbox" id="chkParadas" checked><span>Paradas tentativas</span></label>
+          <label class="switch"><input type="checkbox" id="chkIso"><span>Isócronas a pie<small>¿Qué tan lejos llego caminando?</small></span></label>
+          <div class="seg" id="isoSeg" role="group" aria-label="Minutos de caminata" hidden>
+            <button data-m="15" aria-pressed="false">15 min</button><button data-m="30" aria-pressed="false">30 min</button><button data-m="60" aria-pressed="false">60 min</button><button data-m="0" aria-pressed="true">Todas</button>
+          </div>
+        </div>
+        <div class="panel-sec">
+          <h3>3 · Vista</h3>
+          <div class="tools">
+            <button id="btn3D" aria-pressed="true">🧊 3D</button>
+            <button id="btnBuses" aria-pressed="true">⏸ Buses</button>
+            <button id="btnOrbit" aria-pressed="false">🔄 Girar</button>
+            <button id="btnCenter">🎯 Centrar</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="mapwrap">
+        <div id="map3d" aria-label="Mapa 3D interactivo de rutas del transporte universitario"></div>
+        <div class="map-loading" id="mapLoading"><div><div class="spin"></div><span id="mapLoadingTxt">El mapa se carga al llegar aquí…</span></div></div>
+        <div class="map-card" id="mapCard"></div>
+        <div class="legend" id="legend"></div>
+        <div class="map-status" id="mapStatus"></div>
       </div>
     </div>
-  </footer>
+  </div>
+</section>
 
-  <script>
-    gsap.registerPlugin(ScrollTrigger);
+<!-- ================= RUTAS ================= -->
+<section class="section-band bg-alt" id="rutas">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="section-tag">Inventario de corredores</span>
+        <h2>Las 15 rutas, una por una</h2>
+        <p>Comparalas por longitud o por cantidad de colonias. Tocá una ruta para ver sus paradas y las colonias que atraviesa.</p>
+      </div>
+    </div>
 
-    gsap.to("#scroll-progress", {
-      width: "100%",
-      ease: "none",
-      scrollTrigger: { trigger: "body", start: "top top", end: "bottom bottom", scrub: 0.2 }
+    <div class="toolbar reveal">
+      <input type="search" id="buscarRuta" placeholder="🔍 Buscar ruta o colonia (ej. Carrizal, Kennedy)" aria-label="Buscar ruta o colonia">
+      <select id="ordenRuta" aria-label="Ordenar rutas">
+        <option value="num">Ordenar: N.º de ruta</option>
+        <option value="km-desc">Más largas primero</option>
+        <option value="km-asc">Más cortas primero</option>
+        <option value="col-desc">Más colonias primero</option>
+        <option value="stops-desc">Más paradas primero</option>
+      </select>
+      <div class="seg" id="viewSeg" role="group" aria-label="Tipo de vista"><button data-v="cards" aria-pressed="true">▦ Tarjetas</button><button data-v="table" aria-pressed="false">☰ Tabla</button></div>
+    </div>
+    <p class="count-note" id="rutaCount" aria-live="polite" style="margin-bottom:.8rem"></p>
+
+    <div class="route-grid" id="routeGrid"></div>
+
+    <div class="table-box" id="tableBox">
+      <div class="table-scroll">
+        <table id="tablaRutas">
+          <thead><tr><th>Ruta</th><th>Corredor</th><th>Longitud</th><th>Colonias</th><th>Paradas</th><th>Cobertura (de 791)</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <p class="muted" style="font-size:.78rem;margin-top:.8rem">III PAC 2026 · Cobertura = colonias atendidas ÷ 791 colonias y barrios del Distrito Central (buffer de 20 m alrededor del recorrido).</p>
+  </div>
+</section>
+
+<!-- ================= REQUISITOS ================= -->
+<section class="section-band" id="requisitos">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="section-tag">Normativa de uso</span>
+        <h2>Cómo abordar: requisitos y lineamientos</h2>
+        <p>Disposiciones operativas del servicio gratuito para que cada traslado sea ordenado y seguro.</p>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="step reveal"><span class="n">1</span><div class="ic">🪪</div><h3>Documentación obligatoria</h3><p>Presentá tu <strong>carné estudiantil vigente</strong> junto con tu <strong>Forma 03</strong>, impresa o digital, al momento de abordar.</p></div>
+      <div class="step reveal"><span class="n">2</span><div class="ic">💺</div><h3>Capacidad por autobús</h3><p>Cada unidad admite un máximo de <strong>28 pasajeros sentados</strong> (flota de 26 unidades tipo Coaster). Por seguridad vial no se permite viajar de pie.</p></div>
+      <div class="step reveal"><span class="n">3</span><div class="ic">⏱️</div><h3>Puntualidad en paradas</h3><p>Llegá a tu parada tentativa con <strong>10 a 15 minutos de anticipación</strong> respecto al horario oficial de salida de cada corredor.</p></div>
+    </div>
+
+    <div class="checklist reveal">
+      <div>
+        <h3>✅ Revisión antes de salir</h3>
+        <p>Marcá lo que ya tenés listo. Tu avance se guarda en este dispositivo.</p>
+        <div class="ready" id="readyMsg"></div>
+      </div>
+      <ul id="checkList">
+        <li><label><input type="checkbox" data-i="0"> Llevo mi carné estudiantil vigente</label></li>
+        <li><label><input type="checkbox" data-i="1"> Tengo mi Forma 03 (impresa o digital)</label></li>
+        <li><label><input type="checkbox" data-i="2"> Sé cuál es mi ruta y mi parada</label></li>
+        <li><label><input type="checkbox" data-i="3"> Voy a llegar 10–15 minutos antes</label></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="section-band bg-alt" id="preguntas">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="section-tag">Dudas frecuentes</span>
+        <h2>Preguntas y respuestas</h2>
+        <p>Lo que más conviene saber para leer el mapa con confianza.</p>
+      </div>
+    </div>
+    <div class="faq reveal">
+      <details open><summary>¿Cómo sé qué ruta me sirve?</summary><div class="ans"><p>Usá el buscador del inicio: escribí el nombre de tu colonia o barrio y verás las rutas que pasan por ella. También podés elegir una ruta en el mapa y ver todas las colonias que atiende.</p></div></details>
+      <details><summary>Mi colonia no aparece, ¿qué hago?</summary><div class="ans"><p>Significa que ninguna ruta atraviesa esa colonia (se consideran las colonias a menos de 20 m del recorrido). Activá las <strong>isócronas a pie</strong> en el mapa: te muestran hasta dónde llegás caminando en 15, 30 o 60 minutos para encontrar la ruta o parada más cercana.</p></div></details>
+      <details><summary>¿Qué es una parada tentativa?</summary><div class="ans"><p>Es un punto de abordaje referencial ubicado cerca del recorrido de cada ruta. Sirve para planificar tu traslado; confirmá siempre la información vigente con los canales oficiales de la UNAH.</p></div></details>
+      <details><summary>¿Qué significan las isócronas de 15, 30 y 60 minutos?</summary><div class="ans"><p>Son áreas que muestran hasta dónde se puede llegar caminando desde Ciudad Universitaria en ese tiempo, calculadas sobre la red de calles real con el motor de rutas OSRM. Entre más oscura o lejana la zona, más tiempo de caminata.</p></div></details>
+      <details><summary>¿Qué significa la altura de las colonias en el mapa 3D?</summary><div class="ans"><p>Cuantas más rutas pasan por una colonia, más alta y más intensa se ve. Las colonias en rojo tienen 6 o más rutas; las amarillo claro, una sola.</p></div></details>
+      <details><summary>¿De dónde salen los datos?</summary><div class="ans"><p>Los recorridos se levantaron en campo con GPS y se ajustaron a la red vial de OpenStreetMap. La cobertura se calculó con análisis espacial en R. Podés ver el detalle en la sección <a href="#proyecto">Proyecto</a>.</p></div></details>
+      <details><summary>Encontré un error en una ruta o parada</summary><div class="ans"><p>Gracias por avisar. Podés reportarlo en el <a href="https://github.com/andurayb10/Mapa_UNAH/issues" target="_blank" rel="noopener">repositorio del proyecto en GitHub</a>.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROYECTO ================= -->
+<section class="section-band" id="proyecto">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="section-tag">Ciencia de datos espaciales</span>
+        <h2>Sobre el proyecto y su metodología</h2>
+        <p>Investigación aplicada desarrollada en la UNAH con estándares abiertos e Información Geográfica Voluntaria (VGI) para auditar y difundir el impacto del transporte universitario.</p>
+      </div>
+    </div>
+    <div class="timeline">
+      <div class="phase reveal"><span class="tag">Fase 1 · Campo y OSM</span><h3>Levantamiento GPS y ajuste vial</h3><p>Registro en campo de trazas GPX de ida y regreso con <strong>OSMTracker</strong> y depuración topológica (<em>map-matching</em>) sobre la red vial de OpenStreetMap con la plataforma abierta <strong>OHTLI</strong>.</p></div>
+      <div class="phase gold reveal"><span class="tag">Fase 2 · Análisis en R</span><h3>Cobertura barrial e isócronas</h3><p>Procesamiento vectorial en <strong>R (sf, tidyverse, osrm)</strong>: cálculo de longitudes (204.83 km), intersección con <em>buffer</em> de 20 m sobre 791 colonias del Distrito Central y modelado de caminata a 15, 30 y 60 minutos.</p></div>
+      <div class="phase reveal"><span class="tag">Fase 3 · Datos abiertos</span><h3>Transferencia y geoportal web</h3><p>Publicación abierta sin licencias propietarias con <strong>MapLibre GL JS</strong>, teselas vectoriales de <strong>OpenFreeMap</strong> y despliegue continuo en <strong>GitHub Pages</strong>, accesible desde cualquier celular.</p></div>
+    </div>
+    <div class="stack reveal"><span>R · sf · osrm</span><span>OpenStreetMap</span><span>OSMTracker</span><span>OHTLI</span><span>MapLibre GL JS</span><span>OpenFreeMap</span><span>GitHub Pages</span></div>
+  </div>
+</section>
+
+<!-- ================= GALERÍA ================= -->
+<section class="section-band bg-alt" id="mapas">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="section-tag">Cartografía estática · salidas gráficas</span>
+        <h2>Galería de mapas</h2>
+        <p>Mapas temáticos y layouts finales. Tocá una imagen para ampliarla; la descarga es en alta resolución.</p>
+      </div>
+    </div>
+    <div id="galeriaMapas" class="maps-gallery-grid"></div>
+  </div>
+</section>
+</main>
+
+<!-- ================= DIÁLOGOS ================= -->
+<dialog id="routeDlg" aria-labelledby="routeDlgTitle">
+  <div class="dlg-head"><h3 id="routeDlgTitle"></h3><button class="dlg-x" data-close aria-label="Cerrar">✕</button></div>
+  <div class="dlg-body" id="routeDlgBody"></div>
+  <div class="dlg-foot" id="routeDlgFoot"></div>
+</dialog>
+<dialog id="lbDlg" aria-labelledby="lbTitle">
+  <div class="dlg-head"><h3 id="lbTitle"></h3><button class="dlg-x" data-close aria-label="Cerrar">✕</button></div>
+  <img id="lbImg" src="" alt="">
+  <div class="lb-foot"><a id="lbDl" class="btn btn-primary btn-sm" href="#" download>⬇ Descargar alta resolución</a></div>
+</dialog>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div>
+        <strong>Proyecto de Análisis Espacial · Transporte Universitario UNAH</strong><br>
+        Desarrollado por José Antonio Anduray Bonilla · Tegucigalpa, M.D.C., Honduras (2026)
+      </div>
+      <div><h5>Navegación</h5><ul><li><a href="#explorador">Mapa interactivo</a></li><li><a href="#rutas">Las 15 rutas</a></li><li><a href="#requisitos">Cómo abordar</a></li><li><a href="mapa.html" target="_blank" rel="noopener">Visor completo</a></li></ul></div>
+      <div><h5>Créditos</h5><ul><li>Cartografía base: <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> y <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a></li><li>Código y datos en <a href="https://github.com/andurayb10/Mapa_UNAH" target="_blank" rel="noopener">GitHub</a></li></ul></div>
+    </div>
+    <div class="foot-bottom"><span>Programa Institucional «Mi Bienestar» · UNAH</span><span>Datos abiertos · III PAC 2026</span></div>
+  </div>
+</footer>
+
+<div class="fab">
+  <a class="wa" id="waShare" href="#" target="_blank" rel="noopener" aria-label="Compartir por WhatsApp" title="Compartir por WhatsApp">💬</a>
+  <button class="up" id="toTop" aria-label="Volver arriba" title="Volver arriba">↑</button>
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+const DATA={"meta":{"totalColonias":791},"routes":[{"r":"01","n":"Plaza Loarque","km":11.65},{"r":"02","n":"Mall Premier","km":11.61},{"r":"03","n":"Puente Carrizal","km":15.45},{"r":"04","n":"Cerro Grande (Zona 4)","km":11.76},{"r":"05","n":"Mercado San Pablo","km":9.47},{"r":"06","n":"Centro","km":8.07},{"r":"07","n":"Kennedy","km":7.29},{"r":"08","n":"Villanueva","km":9.29},{"r":"09","n":"Ventu","km":10.17},{"r":"10","n":"Arturo Quesada","km":15.06},{"r":"11","n":"Valle de Ángeles","km":27.39},{"r":"12","n":"Santa Ana (Desvío)","km":30.3},{"r":"13","n":"Anillo Periférico","km":20.69},{"r":"14","n":"Bulevar Morazán","km":6.62},{"r":"15","n":"Camosa","km":10.01}],"stops":[{"r":"01","n":"DPI La Cañada","t":"Estación","d":"DPI La Cañada, Tegucigalpa, Honduras","x":-87.18578,"y":14.045597},{"r":"01","n":"Gasolinera Shell","t":"Salida","d":"Gasolinera Shell, Tegucigalpa, Honduras","x":-87.204958,"y":14.051147},{"r":"01","n":"Posta policial Loarque","t":"Salida","d":"Posta policial Loarque, Tegucigalpa, Honduras","x":-87.212041,"y":14.046606},{"r":"01","n":"Puente Peatonal Honduras","t":"Estación","d":"Puente Peatonal Residencial Honduras, Tegucigalpa, Honduras","x":-87.166594,"y":14.070582},{"r":"02","n":"Mall Premier","t":"Salida","d":"Mall Premier, Comayaguela, Tegucigalpa, Honduras","x":-87.232948,"y":14.105351},{"r":"02","n":"Mercado Zonal Belén","t":"Estación","d":"Mercado Zonal Belén, Comayaguela, Tegucigalpa, Honduras","x":-87.222308,"y":14.09669},{"r":"03","n":"Gradas del Hato","t":"Estación","d":"Gradas del Hato, Tegucigalpa, Honduras","x":-87.176859,"y":14.071489},{"r":"03","n":"Metromall","t":"Estación","d":"Metromall, Tegucigalpa, Honduras","x":-87.213624,"y":14.074091},{"r":"03","n":"San Ángel","t":"Estación","d":"San Ángel, Tegucigalpa, Honduras","x":-87.17911,"y":14.073221},{"r":"03","n":"Transito DNVT","t":"Estación","d":"Transito INFOP, Tegucigalpa, Honduras","x":-87.182523,"y":14.075113},{"r":"04","n":"Centro","t":"Estación","d":"Centro de Tegucigalpa, Honduras","x":-87.205998,"y":14.104244},{"r":"04","n":"Puente El Chile","t":"Estación","d":"Puente El Chile, Tegucigalpa, Honduras","x":-87.21012,"y":14.110469},{"r":"05","n":"Mercado San Pablo","t":"Salida","d":"Mercado San Pablo, Tegucigalpa, Honduras","x":-87.18908,"y":14.109185},{"r":"05","n":"San Felipe","t":"Estación","d":"San Felipe, Tegucigalpa, Honduras","x":-87.183778,"y":14.102736},{"r":"06","n":"Estadio Nacional","t":"Estación","d":"Estadio Nacional Chelato Uclés, Tegucigalpa, Honduras","x":-87.203937,"y":14.098467},{"r":"06","n":"Facultad de Ciencias Médicas","t":"Estación","d":"Facultad de Ciencias Médicas UNAH, Tegucigalpa, Honduras","x":-87.197419,"y":14.088364},{"r":"06","n":"Parque Central frente a Iglesia Catedral","t":"Salida","d":"Parque Central, Catedral de San Miguel Arcángel, Tegucigalpa, Honduras","x":-87.204163,"y":14.105479},{"r":"09","n":"Citymall","t":"Estación","d":"City Mall Tegucigalpa, Honduras","x":-87.220724,"y":14.063653},{"r":"09","n":"UPNFM","t":"Estación","d":"Universidad Pedagógica Nacional Francisco Morazán, Tegucigalpa, Honduras","x":-87.190246,"y":14.075741},{"r":"09","n":"Ventu (Las Torres)","t":"Salida","d":"Ventu Las Torres, Tegucigalpa, Honduras","x":-87.227477,"y":14.059948},{"r":"11","n":"El Chimbo","t":"Estación","d":"El Chimbo, Santa Lucía, Francisco Morazán, Honduras","x":-87.119357,"y":14.1349},{"r":"11","n":"El Sitio","t":"Estación","d":"El Sitio, Tegucigalpa, Honduras","x":-87.152781,"y":14.113052},{"r":"11","n":"Entrada Santa Lucía","t":"Estación","d":"Entrada carretera Santa Lucía, Tegucigalpa, Honduras","x":-87.130998,"y":14.125005},{"r":"11","n":"Gasolinera Puma Valle de Ángeles","t":"Salida","d":"Gasolinera Puma Valle de Ángeles, Tegucigalpa, Honduras","x":-87.111535,"y":14.133397},{"r":"12","n":"Colonia San Sebastián","t":"Estación","d":"Colonia San Sebastián, Tegucigalpa, Honduras","x":-87.1981,"y":14.016468},{"r":"12","n":"El Tizatillo","t":"Estación","d":"El Tizatillo, Francisco Morazán, Honduras","x":-87.195337,"y":14.001344},{"r":"12","n":"Santa Ana (Desvío)","t":"Salida","d":"Desvío Santa Ana, Tegucigalpa, Honduras","x":-87.195035,"y":14.014331},{"r":"13","n":"Lomas de Toncontín","t":"Estación","d":"Lomas de Toncontin, Tegucigalpa, Honduras","x":-87.221453,"y":14.044891},{"r":"13","n":"Plaza Las Hadas","t":"Estación","d":"Plaza Las Hadas, Tegucigalpa, Honduras","x":-87.233127,"y":14.040775},{"r":"13","n":"Puente Las Casitas","t":"Estación","d":"Puente Las Casitas, Tegucigalpa, Honduras","x":-87.253765,"y":14.054054},{"r":"14","n":"Brisas del Valle","t":"Estación","d":"Brisas del Valle, Tegucigalpa, Honduras","x":-87.171524,"y":14.09688},{"r":"14","n":"Centro Comercial Mall Dorado","t":"Estación","d":"Mall Dorado, Tegucigalpa, Honduras","x":-87.182097,"y":14.100155},{"r":"14","n":"Rotonda TIGO","t":"Estación","d":"Rotonda La Esperanza, Tegucigalpa, Honduras","x":-87.173951,"y":14.100348},{"r":"15","n":"Colonia El Pedregal","t":"Estación","d":"Colonia El Pedregal, Tegucigalpa, Honduras","x":-87.208252,"y":14.064666},{"r":"15","n":"Droguería Francelia","t":"Salida","d":"Droguería Francelia, Tegucigalpa, Honduras","x":-87.213105,"y":14.068395},{"r":"15","n":"La Vega","t":"Estación","d":"La Vega, Tegucigalpa, Honduras","x":-87.200846,"y":14.063081},{"r":"15","n":"Mall Las Cascadas","t":"Estación","d":"Mall Las Cascadas, Tegucigalpa, Honduras","x":-87.20057,"y":14.074696}],"colonias":[{"n":"Aldea La Cañada","r":["01","12","13"]},{"n":"Aldea La Travesía","r":["05","11"]},{"n":"Aldea Suyapa","r":["03","06","07","10","11","12","13"]},{"n":"Bo. Abajo","r":["04"]},{"n":"Bo. Agua Dulce No. 1","r":["13"]},{"n":"Bo. Avenida La Paz","r":["05"]},{"n":"Bo. Belén","r":["02"]},{"n":"Bo. Camaguara","r":["02"]},{"n":"Bo. Centro Comayagüela","r":["04"]},{"n":"Bo. Centro de Tegucigalpa","r":["04","06"]},{"n":"Bo. Cofradía","r":["02"]},{"n":"Bo. Concepción","r":["02"]},{"n":"Bo. El Calvario","r":["02"]},{"n":"Bo. El Carrizal","r":["15"]},{"n":"Bo. El Chile","r":["04"]},{"n":"Bo. El Chorizo","r":["03","10"]},{"n":"Bo. El Coco","r":["15"]},{"n":"Bo. El Guayabal","r":["13"]},{"n":"Bo. El Jazmín","r":["04"]},{"n":"Bo. El Manchen","r":["05"]},{"n":"Bo. El Olvido","r":["04","06"]},{"n":"Bo. El Vacilon","r":["03","09","10"]},{"n":"Bo. Guadalupe","r":["06","14"]},{"n":"Bo. Jacaleapa","r":["01","07","12","13"]},{"n":"Bo. La Burrera","r":["09"]},{"n":"Bo. La Concordia","r":["04"]},{"n":"Bo. La Esperanza","r":["02"]},{"n":"Bo. La Hoya","r":["06"]},{"n":"Bo. La Isla","r":["02","04"]},{"n":"Bo. La Loma","r":["14"]},{"n":"Bo. La Merced","r":["04"]},{"n":"Bo. La Pagoda","r":["02","04","06"]},{"n":"Bo. La Plazuela","r":["06"]},{"n":"Bo. Las Crucitas","r":["02"]},{"n":"Bo. Las Palomas","r":["14"]},{"n":"Bo. Lempira","r":["02"]},{"n":"Bo. Moncada","r":["04"]},{"n":"Bo. Monte Fresco","r":["08"]},{"n":"Bo. Morazán","r":["02","04","06"]},{"n":"Bo. Paseo o Finca Los Laureles","r":["13"]},{"n":"Bo. Pedregalito","r":["02"]},{"n":"Bo. Perpetuo Socorro","r":["02"]},{"n":"Bo. Planes de la Loma","r":["14"]},{"n":"Bo. Pueblo Nuevo","r":["14"]},{"n":"Bo. Salida a Valle de Ángeles","r":["05","11"]},{"n":"Bo. Salida del Sur","r":["01","12","13"]},{"n":"Bo. San Cristóbal","r":["02"]},{"n":"Bo. San Felipe","r":["05","14"]},{"n":"Bo. San Pablo","r":["05"]},{"n":"Bo. San Rafael","r":["06"]},{"n":"Bo. Simón Bolívar","r":["09"]},{"n":"Bo. Simón Bolívar","r":["09"]},{"n":"Bo. Soledad No.2","r":["10"]},{"n":"Bo. Tiloarque (Sector I y II)","r":["03","10"]},{"n":"Caserio La Cañada","r":["01","12","13"]},{"n":"Cerro Juan a. Laínez","r":["02","04","06"]},{"n":"Col. 13 de Julio","r":["05","11"]},{"n":"Col. 14 de Enero","r":["03"]},{"n":"Col. 14 de Marzo","r":["01","12","13"]},{"n":"Col. 15 de Septiembre","r":["09"]},{"n":"Col. 21 de Febrero","r":["03","10"]},{"n":"Col. 21 de Octubre","r":["05"]},{"n":"Col. 23 de Junio","r":["10"]},{"n":"Col. 28 de Marzo","r":["14"]},{"n":"Col. 30 de Noviembre","r":["05","11"]},{"n":"Col. Altamira","r":["02","04","06"]},{"n":"Col. Altos de Miramontes","r":["03","09","10","15"]},{"n":"Col. Altos de San José","r":["15"]},{"n":"Col. Altos de Tiloarque","r":["03","10"]},{"n":"Col. Altos de las Vegas","r":["15"]},{"n":"Col. Aurora No.1","r":["05","11"]},{"n":"Col. Bella Oriente","r":["01","03","07","08","10","12","13"]},{"n":"Col. Brisas de Oriente","r":["08"]},{"n":"Col. Brisas del Valle","r":["14"]},{"n":"Col. Buenas Nuevas","r":["02"]},{"n":"Col. Casandra","r":["04"]},{"n":"Col. Centro América Oeste","r":["03"]},{"n":"Col. Cerro Grande (Zona II,III y IV)","r":["04"]},{"n":"Col. Ciudad Jardín","r":["01","12","13"]},{"n":"Col. El Carrizal No.2","r":["03"]},{"n":"Col. El Castaño","r":["14"]},{"n":"Col. El Cerrito","r":["11"]},{"n":"Col. El Country","r":["03","10"]},{"n":"Col. El Dorado","r":["03","09","10","15"]},{"n":"Col. El Hogar","r":["09","15"]},{"n":"Col. El Jazmín","r":["05","11"]},{"n":"Col. El Pedregal de San José","r":["15"]},{"n":"Col. El Porvenir","r":["04"]},{"n":"Col. El Progreso No.1","r":["03","10"]},{"n":"Col. El Progreso No.2","r":["03","10"]},{"n":"Col. El Sitio","r":["11"]},{"n":"Col. El Trébol","r":["03","10"]},{"n":"Col. El Zarzal o Betania","r":["03","09","10"]},{"n":"Col. El Álamo","r":["03","10"]},{"n":"Col. Elvel","r":["09"]},{"n":"Col. Eréndira","r":["15"]},{"n":"Col. Espíritu Santo","r":["03"]},{"n":"Col. Fecesitlih","r":["01","12","13"]},{"n":"Col. Florencia Norte","r":["01","02","04","06","09","15"]},{"n":"Col. Florencia Sur","r":["01","02","04","06","09","15"]},{"n":"Col. Francisco Murillo Soto","r":["15"]},{"n":"Col. Fuente Miraflores","r":["03","09","10","15"]},{"n":"Col. Godoy","r":["01","09","12","13"]},{"n":"Col. Hato de Enmedio","r":["01","03","07","08","10","12","13"]},{"n":"Col. Hato o San Ignacio","r":["03","10"]},{"n":"Col. Hermanos Reina","r":["10"]},{"n":"Col. Inestroza","r":["09"]},{"n":"Col. Israel Norte","r":["10"]},{"n":"Col. Israel Sur","r":["10"]},{"n":"Col. Jardines de Loarque","r":["01","12","13"]},{"n":"Col. Jardines de Miraflores","r":["03","09","10","15"]},{"n":"Col. Jardines de San José","r":["15"]},{"n":"Col. Jardines de Toncontin","r":["03","09","10","15"]},{"n":"Col. Kennedy","r":["01","03","07","08","10","12","13"]},{"n":"Col. Kuwait","r":["15"]},{"n":"Col. La Esperanza","r":["14"]},{"n":"Col. La Fraternidad","r":["05"]},{"n":"Col. La Fuente","r":["10"]},{"n":"Col. La Haya","r":["02"]},{"n":"Col. La Primavera","r":["03","10"]},{"n":"Col. La Reforma","r":["05"]},{"n":"Col. La Trinidad No.2","r":["15"]},{"n":"Col. Lara","r":["05"]},{"n":"Col. Las Brisas","r":["03","09","10"]},{"n":"Col. Las Casitas","r":["13"]},{"n":"Col. Las Mercedes","r":["02"]},{"n":"Col. Las Vegas del Country","r":["03","10"]},{"n":"Col. Liverpool","r":["03"]},{"n":"Col. Loma Linda Norte","r":["02","04","06","09","15"]},{"n":"Col. Loma Linda Sur","r":["09"]},{"n":"Col. Lomas de Loarque","r":["12"]},{"n":"Col. Lomas de la Florida","r":["05","11"]},{"n":"Col. Lomas del Guijarro Sur","r":["14"]},{"n":"Col. Lomas del Mayab","r":["02","04","06","09","15"]},{"n":"Col. Lomas del Molino","r":["11"]},{"n":"Col. Los Almendros","r":["14"]},{"n":"Col. Los Pinos","r":["08"]},{"n":"Col. Los Próceres","r":["05"]},{"n":"Col. Los Zorzales (Sector I y II)","r":["15"]},{"n":"Col. Luis Córdova o Caprisa","r":["01","12","13"]},{"n":"Col. Matamoros","r":["05"]},{"n":"Col. Miraflores","r":["03","09","10","15"]},{"n":"Col. Miraflores Sur","r":["15"]},{"n":"Col. Miramontes","r":["02","04","06"]},{"n":"Col. Modelo","r":["09"]},{"n":"Col. Mololoa o Altos de la Sosa","r":["11"]},{"n":"Col. Monseñor Fiallos","r":["02"]},{"n":"Col. Montelimar","r":["15"]},{"n":"Col. Montes de Bendición","r":["13"]},{"n":"Col. Nueva Amanecer","r":["03","10"]},{"n":"Col. Nueva Era","r":["05","11"]},{"n":"Col. Nueva Era (I, II y III Etapa)","r":["03","10"]},{"n":"Col. Nueva Esperanza","r":["03","10"]},{"n":"Col. Nueva Japón","r":["10"]},{"n":"Col. Palmira","r":["05","14"]},{"n":"Col. Parcaltagua","r":["05","14"]},{"n":"Col. Policarpo Paz García","r":["02"]},{"n":"Col. Predios del Recreo","r":["09"]},{"n":"Col. Profesor Eugenio Matute Canizales","r":["01","12","13"]},{"n":"Col. Puente de Loarque o Colinas de Loarque","r":["12"]},{"n":"Col. Pérez","r":["03","09","10","15"]},{"n":"Col. Quezada","r":["02","04","06"]},{"n":"Col. Reparto Mandofer","r":["02","04","06","09","15"]},{"n":"Col. República de Venezuela","r":["03","10"]},{"n":"Col. Res. Aeropuerto","r":["09"]},{"n":"Col. Res. Altos de las Colinas","r":["03","09","10","15"]},{"n":"Col. Res. Altos del Trapiche","r":["01","03","07","08","10","12","13"]},{"n":"Col. Res. Centroamérica Este","r":["03"]},{"n":"Col. Res. Centroamérica Este (Anexo Sur)","r":["03","10"]},{"n":"Col. Res. Centroamérica Este (IV Etapa)","r":["03"]},{"n":"Col. Res. El Trapiche","r":["01","02","03","04","05","06","07","08","09","10","11","12","13","15"]},{"n":"Col. Res. Guaymuras","r":["03","10"]},{"n":"Col. Res. Jesús Aguilar Paz","r":["01","12","13"]},{"n":"Col. Res. La Hacienda","r":["01","02","03","04","05","06","07","09","10","11","12","13","15"]},{"n":"Col. Res. Las Colinas","r":["03","09","10","15"]},{"n":"Col. Res. Las Hadas","r":["13"]},{"n":"Col. Res. Loma Alta","r":["14"]},{"n":"Col. Res. Lomas de Jacaleapa","r":["01","07","12","13"]},{"n":"Col. Res. Lomas de Toncontin ( I,II y III Etapa)","r":["13"]},{"n":"Col. Res. Los Calpules (I y II Etapa)","r":["12","13"]},{"n":"Col. Res. Monte Carmelo","r":["03","10"]},{"n":"Col. Res. Montecarlo","r":["14"]},{"n":"Col. Res. Monteverde","r":["14"]},{"n":"Col. Res. Prados Universitarios","r":["05","08","11"]},{"n":"Col. Res. Santa María","r":["11"]},{"n":"Col. Res. Villa Suyapa (Sector I,II y III)","r":["02","04","08","14"]},{"n":"Col. Res. Villa Universitaria (II Etapa)","r":["14"]},{"n":"Col. Res. Villa Universitaria I Etapa","r":["14"]},{"n":"Col. Res. Víctor F. Ardón","r":["01","07","12","13"]},{"n":"Col. Río Grande Norte","r":["12"]},{"n":"Col. Sabanagrande","r":["05","14"]},{"n":"Col. San Carlos","r":["05","14"]},{"n":"Col. San Francisco","r":["03","10"]},{"n":"Col. San José","r":["15"]},{"n":"Col. San José de la Vega (I y II Etapa)","r":["15"]},{"n":"Col. San Luis","r":["09"]},{"n":"Col. San Miguel","r":["05","11"]},{"n":"Col. San Ángel","r":["03","10"]},{"n":"Col. Santa Ana","r":["14"]},{"n":"Col. Santa Bárbara","r":["09"]},{"n":"Col. Santa Cecilia No. 1","r":["03"]},{"n":"Col. Santa Fe","r":["02"]},{"n":"Col. Santa Isabel No.2","r":["14"]},{"n":"Col. Santo Domingo","r":["15"]},{"n":"Col. Satélite","r":["01","12","13"]},{"n":"Col. Soto","r":["04"]},{"n":"Col. Suyapita","r":["01","03","06","07","08","10","11","12","13"]},{"n":"Col. Tierra Blanca","r":["08"]},{"n":"Col. Tres Caminos","r":["02","04","06","09","15"]},{"n":"Col. Universidad Norte I y II Etapas","r":["14"]},{"n":"Col. Villa Centroamericana III Etapa","r":["08","14"]},{"n":"Col. Villa Esmeralda","r":["03","09","10","15"]},{"n":"Col. Villa Española","r":["03","10"]},{"n":"Col. Villa Nueva Sur","r":["01","03","07","08","10","12","13"]},{"n":"Col. Villa San Roque","r":["08","14"]},{"n":"Col. Villa de San Antonio o Boquerón","r":["03"]},{"n":"Col. Villanueva Norte","r":["01","03","07","08","10","12","13"]},{"n":"Col. Vista Hermosa","r":["10"]},{"n":"Col. Vista Hermosa (Loarque)","r":["01","12","13"]},{"n":"Col. Zona Puente de Loarque","r":["12"]},{"n":"Col. Zona de la Clínica Periférica del IHSS No.2","r":["02"]},{"n":"Col. Zunlacal","r":["09"]},{"n":"Col. de la Vega","r":["05","11"]},{"n":"Faldas Res. Centroamérica Este","r":["03"]},{"n":"Invasión al Oeste de Cerro Grande IV Etapa","r":["04"]},{"n":"Metro Mall","r":["03","09","10"]},{"n":"Res. El Molinon","r":["05","11"]},{"n":"Res. El Sauce","r":["13"]},{"n":"Res. Las Hadas III Etapa","r":["13"]},{"n":"Res. Las Uvas","r":["13"]},{"n":"Res. Las Uvas II Etapa","r":["13"]},{"n":"Res. Palma Real","r":["01","13"]},{"n":"Res. San Juan","r":["01","03","07","08","10","12","13"]},{"n":"Res. Villa La Orquídea","r":["13"]},{"n":"Res. Villa de las Hadas","r":["13"]},{"n":"Res. Villas del Mirador","r":["14"]},{"n":"Res. Villas del Molinon","r":["11"]},{"n":"Res. Zarahemla","r":["05","11"]},{"n":"Residencial París","r":["01","12","13"]},{"n":"Sector Los Olivos","r":["01","12","13"]},{"n":"Tramo 21 de Octubre","r":["05"]},{"n":"Tramo Bo. Agua Dulce No. 1 y Col. Las Casitas","r":["13"]},{"n":"Tramo Prados Universitarios y Col. La Era","r":["05","08","11"]},{"n":"Tramo Res. Las Uvas II Etapa y Bo. Agua Dulce No. 1","r":["13"]},{"n":"Tramo Res. Molinon Lomas de la Florida","r":["05","11"]},{"n":"UNAH (Ciudad Universitaria)","r":["01","02","03","04","05","06","07","08","09","10","11","12","13","14","15"]},{"n":"Urb. La Cumbre","r":["14"]},{"n":"Urb. Loma Verde","r":["15"]},{"n":"Villas de San Ignacio","r":["03","10"]},{"n":"Zonificación Centro Cívico Gubernamental","r":["03","09","10","15"]}]};
+(function(){
+'use strict';
+/* =====================================================================
+   CONFIGURACIÓN (editable)
+   ===================================================================== */
+const TOTAL_COLONIAS = DATA.meta.totalColonias;           // 791
+const UNAH_CENTER = [-87.1631, 14.0846];
+const HOME_VIEW = { center:[-87.1920,14.0820], zoom:12.2, pitch:56, bearing:-18 };
+const BASE_STYLE = 'https://tiles.openfreemap.org/styles/positron';
+const FILES = {
+  colonias:  'data/Colonias_Servidas_n_de_rutas.geojson',
+  rutas:     'data/RutasEvaluadas.geojson',
+  isocronas: encodeURI('data/Isocronas_Acumuladas (15,30 y 60).geojson'),
+  paradas:   'data/Paradas_Rutas.geojson'
+};
+// Color por ruta (mismo criterio que el visor completo)
+const RC = {'01':'#e6194b','02':'#2e9e44','03':'#2f5bd8','04':'#f58231','05':'#911eb4','06':'#00a6a6','07':'#c9a000','08':'#e032c8','09':'#7a5c2e','10':'#0b6e4f','11':'#9a1750','12':'#1f9bd6','13':'#ff6f91','14':'#5b6770','15':'#b5541c'};
+// Galería: agregá aquí tus mapas nuevos. "thumb" es opcional (miniatura liviana); "mb" = peso aprox. del original.
+const GALERIA = [
+  {f:'UNAH movilidad y territorio.png', thumb:'miniaturas/movilidad_territorio.jpg', mb:21.3, t:'Movilidad universitaria y territorio', d:'Rutas y cobertura territorial en Tegucigalpa y Comayagüela.'},
+  {f:'Cobertura transporte UNAH.jpg',   thumb:'miniaturas/cobertura.jpg',            mb:1.6,  t:'Análisis espacial de cobertura', d:'791 colonias urbanas, 250 tocadas (31.6 %) y 15 rutas evaluadas.'},
+  {f:'Rutas.png',                       thumb:'miniaturas/rutas.jpg',                mb:6.1,  t:'Ubicación de las rutas · UNAH 2026', d:'Rutas evaluadas, calles y colonias tocadas.'},
+  {f:'Colonias_Ruta 15.png',            thumb:'miniaturas/colonias_ruta15.jpg',      mb:3.4,  t:'Colonias transitadas por la Ruta 15', d:'Detalle de las colonias que atraviesa la Ruta 15.'}
+];
+
+/* =====================================================================
+   UTILIDADES
+   ===================================================================== */
+const $  = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+const fmt = (n,d=0)=>Number(n).toLocaleString('es-HN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pageUrl = ()=>location.origin + location.pathname;
+
+/* =====================================================================
+   DATOS DERIVADOS
+   ===================================================================== */
+const COLS = DATA.colonias.map(c=>({...c,k:norm(c.n)}));
+const ROUTES = DATA.routes.map(o=>{
+  const cols = COLS.filter(c=>c.r.includes(o.r));
+  const stops = DATA.stops.filter(s=>s.r===o.r);
+  return {...o, c:RC[o.r]||'#003366', cols, stops, nc:cols.length, pct:cols.length/TOTAL_COLONIAS*100};
+}).sort((a,b)=>a.r.localeCompare(b.r));
+const RBY = Object.fromEntries(ROUTES.map(r=>[r.r,r]));
+const MAXKM = Math.max(...ROUTES.map(r=>r.km)), MAXPCT = Math.max(...ROUTES.map(r=>r.pct));
+const badge = r=>`<span class="badge" style="--c:${RC[r]||'#003366'}">Ruta ${esc(r)}</span>`;
+
+/* =====================================================================
+   NAVEGACIÓN, PROGRESO Y REVELADO
+   ===================================================================== */
+const menuBtn=$('#menuBtn'), navList=$('#navList');
+menuBtn.addEventListener('click',()=>{const o=navList.classList.toggle('open');menuBtn.setAttribute('aria-expanded',o)});
+$$('#navList a').forEach(a=>a.addEventListener('click',()=>{navList.classList.remove('open');menuBtn.setAttribute('aria-expanded','false')}));
+
+const sections = ['inicio','explorador','rutas','requisitos','preguntas','proyecto','mapas'].map(id=>document.getElementById(id));
+const progress=$('#scroll-progress'), toTop=$('#toTop'); let ticking=false;
+function onScroll(){
+  const h=document.documentElement, max=h.scrollHeight-h.clientHeight;
+  progress.style.width=(max>0?h.scrollTop/max*100:0)+'%';
+  toTop.classList.toggle('show',h.scrollTop>700);
+  let cur=sections[0].id; const y=window.scrollY+110;
+  for(const s of sections){ if(s.offsetTop<=y) cur=s.id; }
+  $$('#navList a[data-sec]').forEach(a=>a.classList.toggle('active',a.dataset.sec===cur));
+  ticking=false;
+}
+window.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+toTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'}));
+onScroll();
+
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){ e.target.classList.add('in'); $$('.cov-fill',e.target).forEach(b=>b.style.width=b.dataset.w+'%'); io.unobserve(e.target);} }),{threshold:.12}) : null;
+function reveal(root=document){ $$('.reveal:not(.in)',root).forEach(el=>{ if(io) io.observe(el); else { el.classList.add('in'); $$('.cov-fill',el).forEach(b=>b.style.width=b.dataset.w+'%'); } }); }
+reveal();
+
+/* Contadores de KPIs */
+(function(){
+  const set={rutas:ROUTES.length,colonias:COLS.length,paradas:DATA.stops.length};
+  const totalKm=ROUTES.reduce((a,r)=>a+r.km,0);
+  $('#kpiKm').textContent=fmt(totalKm,2); $('#radarKm').textContent=fmt(totalKm,2)+' km';
+  $('#kpiPct').textContent=fmt(COLS.length/TOTAL_COLONIAS*100,2);
+  const counters=$$('.counter'); counters.forEach(c=>{ if(c.dataset.k) c.dataset.target=set[c.dataset.k]; });
+  if(reduceMotion||!io){counters.forEach(c=>c.textContent=fmt(c.dataset.target));return;}
+  counters.forEach(c=>c.textContent='0');
+  const band=$('.band-kpi'); let done=false;
+  new IntersectionObserver((es,ob)=>{ if(done||!es[0].isIntersecting)return; done=true; ob.disconnect();
+    counters.forEach(c=>{const t=+c.dataset.target,t0=performance.now();
+      (function step(now){const p=Math.min((now-t0)/1400,1);c.textContent=fmt(Math.round(t*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(step)})(t0);});
+  },{threshold:.05}).observe(band);
+})();
+
+/* =====================================================================
+   BUSCADOR: ¿QUÉ RUTA ME SIRVE?
+   ===================================================================== */
+const fIn=$('#finderInput'), fList=$('#finderList'), fRes=$('#finderResult');
+let fItems=[], fActive=-1;
+function searchCols(q){
+  const toks=norm(q).split(' ').filter(Boolean); if(!toks.length) return [];
+  const hit=COLS.filter(c=>toks.every(t=>c.k.includes(t)));
+  const start=c=>toks.every(t=>c.k.split(' ').some(w=>w.startsWith(t)))?0:1;
+  return hit.sort((a,b)=>start(a)-start(b)||a.n.localeCompare(b.n,'es')).slice(0,8);
+}
+function openList(items){
+  fItems=items; fActive=-1;
+  fList.innerHTML=items.map((c,i)=>`<div role="option" id="fo${i}" data-i="${i}" aria-selected="false"><span>${esc(c.n)}</span><small>${c.r.length} ruta${c.r.length>1?'s':''}</small></div>`).join('');
+  fList.classList.toggle('open',items.length>0); fIn.setAttribute('aria-expanded',items.length>0);
+}
+function closeList(){fList.classList.remove('open');fIn.setAttribute('aria-expanded','false');fIn.removeAttribute('aria-activedescendant')}
+function showResult(c){
+  const rs=c.r.slice().sort().map(r=>RBY[r]).filter(Boolean);
+  const all = rs.length===ROUTES.length;
+  fRes.innerHTML=`<h3>📍 ${esc(c.n)}</h3>
+    <p class="sub">${all?'Ciudad Universitaria: a este punto llegan las '+rs.length+' rutas.':`Te ${rs.length>1?'sirven':'sirve'} <strong>${rs.length} ruta${rs.length>1?'s':''}</strong>. Tocá una para verla en el mapa.`}</p>
+    <div class="rchips">${rs.map(r=>`<button class="rchip" style="--c:${r.c}" data-r="${r.r}"><b>Ruta ${r.r}</b><span>${esc(r.n)} · ${fmt(r.km,2)} km</span><em>Ver en el mapa →</em></button>`).join('')}</div>`;
+  fRes.classList.add('show');
+}
+function showNone(q){
+  fRes.innerHTML=`<div class="none"><strong>No encontramos «${esc(q)}» entre las ${COLS.length} colonias atendidas.</strong><br>Puede que ninguna ruta pase por ahí. Probá con otro nombre, o activá las <a href="#explorador" data-iso>isócronas a pie</a> para ver hasta dónde llegás caminando.</div>`;
+  fRes.classList.add('show');
+}
+function pick(i){const c=fItems[i]; if(!c)return; fIn.value=c.n; closeList(); showResult(c);}
+fIn.addEventListener('input',()=>{
+  const q=fIn.value.trim(); if(!q){openList([]);fRes.classList.remove('show');return;}
+  const m=searchCols(q); openList(m); if(!m.length) showNone(q); else fRes.classList.remove('show');
+});
+fIn.addEventListener('focus',()=>{if(fIn.value.trim()&&!fRes.classList.contains('show'))openList(searchCols(fIn.value))});
+fIn.addEventListener('keydown',e=>{
+  if(!fList.classList.contains('open')){ if(e.key==='Enter'){const m=searchCols(fIn.value); if(m.length){fItems=m;pick(0)}} return; }
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();fActive=(fActive+(e.key==='ArrowDown'?1:-1)+fItems.length)%fItems.length;
+    $$('[role=option]',fList).forEach((o,i)=>o.setAttribute('aria-selected',i===fActive));fIn.setAttribute('aria-activedescendant','fo'+fActive);$('#fo'+fActive).scrollIntoView({block:'nearest'});}
+  else if(e.key==='Enter'){e.preventDefault();pick(fActive<0?0:fActive)}
+  else if(e.key==='Escape')closeList();
+});
+fList.addEventListener('mousedown',e=>{const o=e.target.closest('[role=option]'); if(o){e.preventDefault();pick(+o.dataset.i)}});
+document.addEventListener('click',e=>{if(!e.target.closest('.finder-box'))closeList()});
+fRes.addEventListener('click',e=>{
+  const b=e.target.closest('.rchip'); if(b){goRoute(b.dataset.r);return;}
+  if(e.target.closest('[data-iso]')){ $('#chkIso').checked=true; $('#chkIso').dispatchEvent(new Event('change')); }
+});
+(function(){ // ejemplos del buscador (editables); si no existen en los datos, se usan las colonias con más rutas
+  const EJEMPLOS=['Kennedy','Miraflores','Villanueva','Centro de Tegucigalpa'];
+  let ex=EJEMPLOS.map(q=>searchCols(q)[0]).filter(Boolean);
+  if(ex.length<3) ex=COLS.filter(c=>c.r.length<ROUTES.length).sort((a,b)=>b.r.length-a.r.length||a.n.localeCompare(b.n,'es')).slice(0,4);
+  const t=$('#finderTry'); ex.forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c.n.replace(/^(Col\.|Bo\.|Res\.|Urb\.)\s*/i,'');b.title=c.n;b.addEventListener('click',()=>{fIn.value=c.n;showResult(c);closeList()});t.appendChild(b)});
+})();
+
+/* =====================================================================
+   EXPLORADOR (MapLibre 3D)
+   ===================================================================== */
+const S = {sel:null, iso:0, is3D:true, buses:!reduceMotion, orbit:false, visible:false};
+let map=null, mapReady=false, mapStarted=false, routeBBox={}, busTracks=[], busProg=[];
+const rl=$('#routeList');
+rl.innerHTML=`<button class="ritem all" data-r="" aria-pressed="true"><i></i><b>★</b><span>Red completa</span><small>${ROUTES.length} rutas</small></button>`+
+  ROUTES.map(r=>`<button class="ritem" style="--c:${r.c}" data-r="${r.r}" aria-pressed="false"><i></i><b>${r.r}</b><span>${esc(r.n)}</span><small>${fmt(r.km,1)} km</small></button>`).join('');
+rl.addEventListener('click',e=>{const b=e.target.closest('.ritem'); if(b) selectRoute(b.dataset.r||null,{fit:true});});
+
+const colorMatch = ()=>['match',['get','Ruta'],...Object.entries(RC).flat(),'#003366'];
+const isoColor = (a,b,c)=>['case',['<=',['get','_mins'],15],a,['<=',['get','_mins'],30],b,c];
+
+function updateLegend(){
+  const L=$('#legend'), parts=[], sel=S.sel&&RBY[S.sel];
+  if($('#chkServidas').checked){
+    parts.push(sel?`<strong>Colonias</strong><div class="row"><span class="sw" style="background:${sel.c}"></span>Atendidas por la Ruta ${sel.r}</div><div class="row"><span class="sw" style="background:#d5dde8"></span>Otras colonias atendidas</div>`
+    :`<strong>N.º de rutas por colonia</strong><div class="row"><span class="sw" style="background:#fef08a"></span>1 ruta</div><div class="row"><span class="sw" style="background:#facc15"></span>2 – 3 rutas</div><div class="row"><span class="sw" style="background:#f97316"></span>4 – 5 rutas</div><div class="row"><span class="sw" style="background:#dc2626"></span>6 o más rutas</div>`);
+  }
+  if($('#chkIso').checked) parts.push(`<strong>Caminata desde la UNAH</strong><div class="row"><span class="sw" style="background:#22c55e"></span>15 min</div><div class="row"><span class="sw" style="background:#eab308"></span>30 min</div><div class="row"><span class="sw" style="background:#ef4444"></span>60 min</div>`);
+  if($('#chkParadas').checked) parts.push(`<div class="row"><span class="sw" style="background:#fff;border:2px solid #0f2c59;border-radius:50%;width:11px;height:11px"></span>Parada tentativa</div>`);
+  L.innerHTML=parts.length?parts.join('')+'<div class="hint">💡 Tocá una colonia, ruta o parada.</div>':'Encendé una capa para ver su leyenda.';
+}
+function setStatus(t){$('#mapStatus').textContent=t||''}
+
+async function getJSON(u){try{const r=await fetch(u);return r.ok?await r.json():null}catch{return null}}
+
+function startMap(){
+  if(mapStarted) return; mapStarted=true;
+  if(!window.maplibregl){ $('#mapLoadingTxt').textContent='No se pudo cargar la librería del mapa. Revisá tu conexión a internet.'; $('.spin').style.display='none'; return; }
+  $('#mapLoadingTxt').textContent='Cargando mapa y capas…';
+  map=new maplibregl.Map({container:'map3d',style:BASE_STYLE,...HOME_VIEW,antialias:true,attributionControl:{compact:true}});
+  map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
+  map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');
+  map.on('error',e=>{ if(!mapReady) console.warn('Mapa:',e&&e.error&&e.error.message); });
+  map.on('load',loadLayers);
+}
+
+async function loadLayers(){
+  const loaded=[];
+  const el=document.createElement('div'); el.style.cssText='background:#eab308;color:#071630;font-weight:900;font-size:11px;padding:4px 8px;border-radius:6px;border:2px solid #071630;box-shadow:0 4px 12px rgba(0,0,0,.3)'; el.textContent='UNAH · CU';
+  new maplibregl.Marker({element:el}).setLngLat(UNAH_CENTER).addTo(map);
+
+  const [colD,isoD,rutD,parD]=await Promise.all([getJSON(FILES.colonias),getJSON(FILES.isocronas),getJSON(FILES.rutas),getJSON(FILES.paradas)]);
+  if(!colD&&!rutD&&!parD){ $('#mapLoadingTxt').innerHTML='No se pudieron cargar las capas de <code>data/</code>.<br>Si abriste el archivo directamente desde tu computadora, publicalo en GitHub Pages o abrilo con un servidor local.'; $('.spin').style.display='none'; return; }
+
+  // 1) Isócronas (debajo de todo)
+  if(isoD&&isoD.features.length){
+    isoD.features.forEach(f=>{f.properties._mins=parseInt(f.properties.minutes??f.properties.min??30,10)});
+    isoD.features.sort((a,b)=>b.properties._mins-a.properties._mins);
+    map.addSource('iso',{type:'geojson',data:isoD});
+    map.addLayer({id:'iso-fill',type:'fill',source:'iso',layout:{visibility:'none'},paint:{'fill-color':isoColor('#22c55e','#eab308','#ef4444'),'fill-opacity':.34}});
+    map.addLayer({id:'iso-line',type:'line',source:'iso',layout:{visibility:'none'},paint:{'line-color':isoColor('#15803d','#a16207','#b91c1c'),'line-width':1.5}});
+    loaded.push('isócronas');
+  }
+  // 2) Colonias atendidas (3D)
+  if(colD&&colD.features.length){
+    colD.features.forEach(f=>{const p=f.properties||{};
+      const rs=[...new Set(String(p.Ruta??'').split(',').map(x=>x.trim()).filter(Boolean))].sort();
+      const n=rs.length; p._n=n; p._rs=','+rs.join(',')+','; p._name=p.nom_barr||'Colonia';
+      p._color=n>=6?'#dc2626':n>=4?'#f97316':n>=2?'#facc15':'#fef08a';
+      p._h=n>=6?420:n>=4?280:n>=2?160:70;
     });
-
-    gsap.from(".hero-anim", { y: 28, opacity: 0, duration: 0.85, stagger: 0.14, ease: "power3.out" });
-
-    gsap.from(".gsap-kpi", {
-      y: 24, opacity: 0, duration: 0.65, stagger: 0.1, ease: "power2.out",
-      scrollTrigger: {
-        trigger: ".band-kpi", start: "top 85%", once: true,
-        onEnter: () => {
-          document.querySelectorAll(".counter").forEach(counter => {
-            const target = parseInt(counter.dataset.target, 10);
-            const obj = { val: 0 };
-            gsap.to(obj, {
-              val: target, duration: 1.5, ease: "power2.out",
-              onUpdate: () => { counter.textContent = Math.floor(obj.val).toLocaleString("es-HN"); }
-            });
-          });
-        }
-      }
+    map.addSource('col',{type:'geojson',data:colD});
+    map.addLayer({id:'col-3d',type:'fill-extrusion',source:'col',paint:{'fill-extrusion-color':['get','_color'],'fill-extrusion-height':['get','_h'],'fill-extrusion-opacity':.86}});
+    loaded.push('colonias');
+  }
+  // 3) Rutas
+  if(rutD&&rutD.features.length){
+    rutD.features.forEach((f,i)=>{
+      const r=String(f.properties.Ruta); const g=f.geometry; const lines=g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[];
+      let b=[1e9,1e9,-1e9,-1e9]; lines.forEach(l=>l.forEach(([x,y])=>{b=[Math.min(b[0],x),Math.min(b[1],y),Math.max(b[2],x),Math.max(b[3],y)]}));
+      routeBBox[r]=[[b[0],b[1]],[b[2],b[3]]];
+      const longest=lines.slice().sort((a,b)=>b.length-a.length)[0];
+      if(longest&&longest.length>1){busTracks.push({r,coords:longest,speed:.0012+(i%4)*.0003});busProg.push((i*.17)%1);}
     });
+    map.addSource('rut',{type:'geojson',data:rutD});
+    map.addLayer({id:'rut-glow',type:'line',source:'rut',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':colorMatch(),'line-width':7,'line-opacity':.25}});
+    map.addLayer({id:'rut-line',type:'line',source:'rut',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':colorMatch(),'line-width':2.8,'line-opacity':1}});
+    loaded.push(rutD.features.length+' rutas');
+  }
+  // 4) Paradas
+  if(parD&&parD.features.length){
+    map.addSource('par',{type:'geojson',data:parD});
+    map.addLayer({id:'par-dot',type:'circle',source:'par',paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,4,15,7],'circle-color':'#fff','circle-stroke-width':3,'circle-stroke-color':colorMatch()}});
+    map.addLayer({id:'par-lbl',type:'symbol',source:'par',minzoom:13.6,layout:{'text-field':['get','Nombre'],'text-size':11,'text-offset':[0,1.1],'text-anchor':'top','text-max-width':9,'text-font':['Noto Sans Regular']},paint:{'text-color':'#0f2c59','text-halo-color':'#fff','text-halo-width':1.6}});
+    loaded.push(parD.features.length+' paradas');
+  }
+  // Buses animados
+  if(busTracks.length){
+    map.addSource('bus',{type:'geojson',data:busGeo()});
+    map.addLayer({id:'bus-halo',type:'circle',source:'bus',paint:{'circle-radius':11,'circle-color':['get','color'],'circle-opacity':.3}});
+    map.addLayer({id:'bus-dot',type:'circle',source:'bus',paint:{'circle-radius':5.5,'circle-color':'#fff','circle-stroke-width':2.6,'circle-stroke-color':['get','color']}});
+    (function loop(){ if(S.buses&&S.visible&&!document.hidden){ busTracks.forEach((t,i)=>{busProg[i]=(busProg[i]+t.speed)%1}); map.getSource('bus').setData(busGeo()); } requestAnimationFrame(loop); })();
+  }
+  wireMapEvents();
+  mapReady=true; $('#mapLoading').classList.add('hide');
+  applySelection(!!S.sel); applyLayerToggles(); updateLegend();
+  setStatus(loaded.length?'Capas: '+loaded.join(' · '):'');
+}
+function interp(coords,t){const n=coords.length-1,s=t*n,i=Math.min(Math.floor(s),n-1),f=s-i,[x1,y1]=coords[i],[x2,y2]=coords[i+1];return[x1+(x2-x1)*f,y1+(y2-y1)*f]}
+function busGeo(){return{type:'FeatureCollection',features:busTracks.map((t,i)=>({type:'Feature',properties:{color:RC[t.r]||'#003366',r:t.r},geometry:{type:'Point',coordinates:interp(t.coords,busProg[i]%1)}})).filter(f=>!S.sel||f.properties.r===S.sel)}}
 
-    gsap.utils.toArray(".gsap-head").forEach(head => {
-      gsap.from(head, {
-        y: 20, opacity: 0, duration: 0.65, ease: "power2.out",
-        scrollTrigger: { trigger: head, start: "top 88%", once: true }
-      });
-    });
+function wireMapEvents(){
+  const pop=(ll,html)=>new maplibregl.Popup({offset:8,maxWidth:'280px'}).setLngLat(ll).setHTML(html).addTo(map);
+  const qry=(geom,id)=>(map.getLayer(id)&&map.getLayoutProperty(id,'visibility')!=='none')?map.queryRenderedFeatures(geom,{layers:[id]}):[];
+  map.on('click',e=>{
+    const bb=[[e.point.x-5,e.point.y-5],[e.point.x+5,e.point.y+5]];
+    const stop=qry(bb,'par-dot')[0];
+    if(stop){const p=stop.properties;
+      return pop(stop.geometry.coordinates,`<div class="pp"><h4>${esc(p.Nombre)}</h4>${badge(p.Ruta)} <span class="badge" style="--c:#0f2c59">${esc(p.Tipo||'Parada')}</span><p class="muted" style="margin-top:.4rem;font-size:.78rem">${esc(p.Direccion||'')}</p></div>`);}
+    const line=qry(bb,'rut-line')[0];
+    if(line){const r=RBY[String(line.properties.Ruta)]; if(r) return pop(e.lngLat,`<div class="pp"><h4>Ruta ${r.r} · ${esc(r.n)}</h4><div class="muted" style="font-size:.8rem">${fmt(r.km,2)} km · ${r.nc} colonias</div><div class="badges"><button class="btn btn-blue btn-sm" data-open="${r.r}" style="margin-top:.4rem">Ver detalles</button></div></div>`);}
+    const col=qry(e.point,'col-3d')[0];
+    if(col){const p=col.properties,rs=String(p._rs).split(',').filter(Boolean);
+      pop(e.lngLat,`<div class="pp"><h4>${esc(p._name)}</h4><div class="muted" style="font-size:.8rem">${p._n} ruta${p._n>1?'s':''} pasan por aquí</div><div class="badges">${rs.map(badge).join('')}</div></div>`);}
+  });
+  ['par-dot','rut-line','col-3d'].forEach(l=>{ if(!map.getLayer(l))return; map.on('mouseenter',l,()=>map.getCanvas().style.cursor='pointer'); map.on('mouseleave',l,()=>map.getCanvas().style.cursor=''); });
+}
 
-    gsap.utils.toArray(".section-band").forEach(section => {
-      const cards = section.querySelectorAll(".gsap-card");
-      if (cards.length > 0) {
-        gsap.from(cards, {
-          y: 28, opacity: 0, duration: 0.7, stagger: 0.12, ease: "power2.out",
-          scrollTrigger: { trigger: section, start: "top 82%", once: true }
-        });
-      }
-    });
+function applySelection(fit){
+  const sel=S.sel&&RBY[S.sel];
+  $$('.ritem',rl).forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.r||null)===(S.sel||null)&&true)));
+  // tarjeta sobre el mapa
+  const card=$('#mapCard');
+  if(sel){card.style.setProperty('--c',sel.c);
+    card.innerHTML=`<h4>Ruta ${sel.r} · ${esc(sel.n)}</h4><div class="st"><span><b>${fmt(sel.km,2)}</b>km</span><span><b>${sel.nc}</b>colonias</span><span><b>${sel.stops.length}</b>paradas</span></div><div class="acts"><button class="btn btn-blue btn-sm" data-open="${sel.r}">Ver detalles</button><button class="btn btn-ghost btn-sm" id="clearSel">Quitar filtro</button></div>`;
+    card.classList.add('show'); $('#clearSel').onclick=()=>selectRoute(null,{fit:true});
+  } else card.classList.remove('show');
+  updateLegend();
+  if(!mapReady) return;
+  const needle=sel?`,${sel.r},`:null;
+  if(map.getLayer('col-3d')){
+    map.setPaintProperty('col-3d','fill-extrusion-color',sel?['case',['in',needle,['get','_rs']],sel.c,'#d5dde8']:['get','_color']);
+    map.setPaintProperty('col-3d','fill-extrusion-height',sel?['case',['in',needle,['get','_rs']],['get','_h'],8]:['get','_h']);
+  }
+  ['rut-line','rut-glow'].forEach(id=>{ if(!map.getLayer(id))return;
+    map.setPaintProperty(id,'line-opacity',sel?['case',['==',['get','Ruta'],sel.r],id==='rut-glow'?.35:1,.1]:(id==='rut-glow'?.25:1));
+    if(id==='rut-line') map.setPaintProperty(id,'line-width',sel?['case',['==',['get','Ruta'],sel.r],5,2]:2.8);
+  });
+  if(map.getLayer('par-dot')){ map.setPaintProperty('par-dot','circle-opacity',sel?['case',['==',['get','Ruta'],sel.r],1,.18]:1); map.setPaintProperty('par-dot','circle-stroke-opacity',sel?['case',['==',['get','Ruta'],sel.r],1,.18]:1); }
+  if(map.getSource('bus')) map.getSource('bus').setData(busGeo());
+  if(fit){ if(sel&&routeBBox[sel.r]) map.fitBounds(routeBBox[sel.r],{padding:{top:70,bottom:70,left:50,right:50},maxZoom:14.5,duration:1100}); else map.flyTo({...HOME_VIEW,pitch:S.is3D?HOME_VIEW.pitch:0,bearing:S.is3D?HOME_VIEW.bearing:0,duration:1100}); }
+}
+function selectRoute(r,opts={}){ S.sel=r; applySelection(!!opts.fit); }
+function goRoute(r){ selectRoute(r,{fit:true}); startMap(); const t=$('#explorador'); t.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'}); }
 
-    gsap.fromTo(".cov-fill",
-      { width: "0%" },
-      {
-        width: (index, target) => target.dataset.width,
-        duration: 1.1, stagger: 0.04, ease: "power2.out",
-        scrollTrigger: { trigger: "#tablaRutas", start: "top 82%", once: true }
-      }
-    );
+function applyLayerToggles(){
+  if(!mapReady) return; const v=(id,on)=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',on?'visible':'none');
+  v('col-3d',$('#chkServidas').checked); v('rut-line',$('#chkRutas').checked); v('rut-glow',$('#chkRutas').checked);
+  v('par-dot',$('#chkParadas').checked); v('par-lbl',$('#chkParadas').checked);
+  const iso=$('#chkIso').checked; v('iso-fill',iso); v('iso-line',iso);
+  const f=S.iso?['==',['get','_mins'],S.iso]:null; ['iso-fill','iso-line'].forEach(id=>map.getLayer(id)&&map.setFilter(id,f));
+  updateLegend();
+}
+['chkServidas','chkRutas','chkParadas','chkIso'].forEach(id=>$('#'+id).addEventListener('change',()=>{ if(id==='chkIso') $('#isoSeg').hidden=!$('#chkIso').checked; applyLayerToggles(); updateLegend(); }));
+$('#isoSeg').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; S.iso=+b.dataset.m; $$('#isoSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); applyLayerToggles();});
 
-    function filtrarTabla() {
-      const filtro = document.getElementById('buscarRuta').value.toLowerCase();
-      document.querySelectorAll('#tablaRutas tbody tr').forEach(fila => {
-        fila.style.display = fila.textContent.toLowerCase().includes(filtro) ? '' : 'none';
-      });
-    }
+const pr=(id,on)=>$('#'+id).setAttribute('aria-pressed',String(on));
+$('#btn3D').addEventListener('click',()=>{S.is3D=!S.is3D;pr('btn3D',S.is3D);$('#btn3D').textContent=S.is3D?'🧊 3D':'🗺️ 2D'; if(map)map.easeTo({pitch:S.is3D?56:0,bearing:S.is3D?-18:0,duration:900});});
+$('#btnBuses').addEventListener('click',()=>{S.buses=!S.buses;pr('btnBuses',S.buses);$('#btnBuses').textContent=S.buses?'⏸ Buses':'▶ Buses'});
+$('#btnOrbit').addEventListener('click',()=>{S.orbit=!S.orbit;pr('btnOrbit',S.orbit); if(S.orbit&&map)(function spin(){ if(!S.orbit)return; map.setBearing((map.getBearing()+.15)%360); requestAnimationFrame(spin)})();});
+$('#btnCenter').addEventListener('click',()=>{S.orbit=false;pr('btnOrbit',false); selectRoute(null,{fit:false}); if(map)map.flyTo({...HOME_VIEW,pitch:S.is3D?HOME_VIEW.pitch:0,bearing:S.is3D?HOME_VIEW.bearing:0,duration:1100});});
+if(!S.buses){pr('btnBuses',false);$('#btnBuses').textContent='▶ Buses'}
 
-    // ==============================
-    // MAPA 3D + CAPAS CON LEYENDA Y POPUPS
-    // ==============================
-    const UNAH_CENTER = [-87.1631, 14.0846];
-    let is3D = true;
-    let busesRunning = true;
-    let orbitActive = false;
-    let orbitFrame = null;
+// Carga diferida: el mapa se inicia al acercarse a la sección
+if('IntersectionObserver' in window){
+  const mw=$('.mapwrap');
+  new IntersectionObserver(es=>{S.visible=es[0].isIntersecting; if(S.visible)startMap();},{rootMargin:'350px'}).observe(mw);
+} else { S.visible=true; startMap(); }
 
-    const FILES = {
-      rutasServidas: 'data/Colonias_Servidas_n_de_rutas.geojson',
-      rutas: 'data/RutasEvaluadas.geojson',
-      isocronas: 'data/Isocronas_Acumuladas (15,30 y 60).geojson',
-      paradas: 'data/Paradas_Rutas.geojson'
-    };
+/* =====================================================================
+   RUTAS: tarjetas, tabla y detalle
+   ===================================================================== */
+const grid=$('#routeGrid'), tbody=$('#tablaRutas tbody'), tbox=$('#tableBox'); let view='cards';
+function visibleRoutes(){
+  const q=norm($('#buscarRuta').value), toks=q.split(' ').filter(Boolean), o=$('#ordenRuta').value;
+  let list=ROUTES.map(r=>{
+    if(!toks.length) return {r,hit:null};
+    const hay=norm(`ruta ${r.r} ${r.n}`); const colHit=r.cols.find(c=>toks.every(t=>c.k.includes(t)));
+    return (toks.every(t=>hay.includes(t))||colHit)?{r,hit:toks.every(t=>hay.includes(t))?null:colHit}:null;
+  }).filter(Boolean);
+  const cmp={num:(a,b)=>a.r.r.localeCompare(b.r.r),'km-desc':(a,b)=>b.r.km-a.r.km,'km-asc':(a,b)=>a.r.km-b.r.km,'col-desc':(a,b)=>b.r.nc-a.r.nc,'stops-desc':(a,b)=>b.r.stops.length-a.r.stops.length||a.r.r.localeCompare(b.r.r)}[o];
+  return list.sort(cmp);
+}
+function renderRoutes(){
+  const list=visibleRoutes();
+  $('#rutaCount').textContent=`Mostrando ${list.length} de ${ROUTES.length} rutas`;
+  if(!list.length){grid.innerHTML='<p class="empty">No hay rutas que coincidan con tu búsqueda.</p>';tbody.innerHTML='';return;}
+  grid.innerHTML=list.map(({r,hit})=>`<article class="rcard reveal" style="--c:${r.c}">
+    <div class="rcard-h"><div class="rnum">${r.r}</div><div><h3>${esc(r.n)}</h3><div class="meta">${hit?'Pasa por: '+esc(hit.n):'Ruta '+r.r+' · '+(r.stops.length?r.stops.length+' parada'+(r.stops.length>1?'s':''):'sin paradas registradas')}</div></div></div>
+    <div class="rstats"><div><b>${fmt(r.km,2)}</b><span>km</span></div><div><b>${r.nc}</b><span>colonias</span></div><div><b>${r.stops.length}</b><span>paradas</span></div></div>
+    <div class="cov">Cobertura del Distrito Central · <strong>${fmt(r.pct,2)}%</strong><div class="cov-bar"><div class="cov-fill" data-w="${(r.pct/MAXPCT*100).toFixed(0)}"></div></div></div>
+    <div class="acts"><button class="btn btn-ghost btn-sm" data-open="${r.r}">Detalles</button><button class="btn btn-blue btn-sm" data-go="${r.r}">Ver en el mapa</button></div></article>`).join('');
+  tbody.innerHTML=list.map(({r})=>`<tr><td><span class="badge-ruta" style="--c:${r.c}">Ruta ${r.r}</span></td><td><strong>${esc(r.n)}</strong></td><td>${fmt(r.km,2)} km</td><td>${r.nc}</td><td>${r.stops.length}</td>
+    <td style="min-width:150px"><div class="cov">${fmt(r.pct,2)}%<div class="cov-bar"><div class="cov-fill" style="width:${(r.pct/MAXPCT*100).toFixed(0)}%;--c:${r.c}"></div></div></div></td>
+    <td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-open="${r.r}">Detalles</button> <button class="btn btn-blue btn-sm" data-go="${r.r}">Mapa</button></td></tr>`).join('');
+  reveal(grid);
+}
+$('#buscarRuta').addEventListener('input',renderRoutes); $('#ordenRuta').addEventListener('change',renderRoutes);
+$('#viewSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;$$('#viewSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));grid.style.display=view==='cards'?'':'none';tbox.classList.toggle('show',view==='table');});
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]'); if(o){openRoute(o.dataset.open);return;} const g=e.target.closest('[data-go]'); if(g){const dlg=$('#routeDlg'); if(dlg.open)dlg.close(); goRoute(g.dataset.go);}});
+renderRoutes();
 
-    const map3d = new maplibregl.Map({
-      container: 'map3d',
-      style: 'https://tiles.openfreemap.org/styles/positron',
-      center: [-87.1920, 14.0820],
-      zoom: 12.4,
-      pitch: 58,
-      bearing: -18,
-      antialias: true
-    });
+const dlg=$('#routeDlg');
+function openRoute(r){
+  const o=RBY[r]; if(!o) return;
+  $('#routeDlgTitle').innerHTML=`<span class="badge-ruta" style="--c:${o.c}">Ruta ${o.r}</span> &nbsp;${esc(o.n)}`;
+  $('#routeDlgBody').innerHTML=`<div class="dlg-kpis"><div><b>${fmt(o.km,2)}</b><span>km</span></div><div><b>${o.nc}</b><span>colonias</span></div><div><b>${o.stops.length}</b><span>paradas</span></div><div><b>${fmt(o.pct,2)}%</b><span>del Distrito Central</span></div></div>
+    <h4>Paradas tentativas</h4>${o.stops.length?`<ul class="stops">${o.stops.map(s=>`<li><span class="tp ${norm(s.t)==='salida'?'salida':''}">${esc(s.t||'Parada')}</span><span><strong>${esc(s.n)}</strong><small>${esc(s.d||'')}</small></span></li>`).join('')}</ul>`:'<p class="muted" style="font-size:.9rem">Esta ruta aún no tiene paradas tentativas registradas en el mapa.</p>'}
+    <h4>Colonias que atraviesa (${o.nc})</h4><div class="colchips"><input type="search" id="colFilter" placeholder="Buscar dentro de esta ruta…" aria-label="Buscar colonia en la ruta">${o.cols.map(c=>`<span data-k="${esc(c.k)}">${esc(c.n)}</span>`).join('')}</div>`;
+  const msg=`Ruta ${o.r} · ${o.n} (transporte gratuito UNAH): ${fmt(o.km,2)} km, ${o.nc} colonias. Mirala aquí 👉 ${pageUrl()}#ruta-${o.r}`;
+  $('#routeDlgFoot').innerHTML=`<button class="btn btn-blue btn-sm" data-go="${o.r}">🗺️ Ver en el mapa</button><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">💬 Compartir por WhatsApp</a>`;
+  $('#colFilter').addEventListener('input',e=>{const q=norm(e.target.value);$$('.colchips span').forEach(s=>s.style.display=s.dataset.k.includes(q)?'':'none')});
+  curRoute=o.r; if(!dlg.open) dlg.showModal(); history.replaceState(null,'','#ruta-'+o.r);
+}
+window.openRoute=openRoute;
+let curRoute=null;
+const cleanHash=()=>{ curRoute=null; if(/^#ruta-/.test(location.hash)) history.replaceState(null,'','#rutas'); };
+dlg.addEventListener('close',cleanHash);
 
-    map3d.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+/* =====================================================================
+   LISTA DE VERIFICACIÓN
+   ===================================================================== */
+(function(){
+  const KEY='unah_pum_check', boxes=$$('#checkList input'), msg=$('#readyMsg');
+  let st=[]; try{st=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{}
+  const paint=()=>{const n=boxes.filter(b=>b.checked).length; msg.textContent=n===boxes.length?'🎉 ¡Todo listo para abordar!':`${n} de ${boxes.length} listos`};
+  boxes.forEach((b,i)=>{b.checked=!!st[i]; b.addEventListener('change',()=>{try{localStorage.setItem(KEY,JSON.stringify(boxes.map(x=>x.checked)))}catch{} paint()})});
+  paint();
+})();
 
-    let busTracks = [];
-    let busProgress = [];
+/* =====================================================================
+   GALERÍA + VISOR DE IMÁGENES
+   ===================================================================== */
+const gal=$('#galeriaMapas'), lb=$('#lbDlg');
+const cleanName=n=>n.replace(/\.(png|jpe?g)$/i,'').replace(/[_-]+/g,' ').trim();
+function galCard(g,i){
+  const full='Mapas_Rutas/'+encodeURIComponent(g.f), thumb=g.thumb?'Mapas_Rutas/'+g.thumb:full;
+  return `<article class="map-gallery-card reveal"><img class="map-thumb" src="${thumb}" alt="${esc(g.t)}" loading="lazy" data-lb="${i}"><div class="map-card-body"><span class="map-card-title">${esc(g.t)}</span>${g.d?`<span class="map-card-desc">${esc(g.d)}</span>`:''}<div class="map-card-actions"><button class="btn btn-blue btn-sm" data-lb="${i}">🔍 Ampliar</button><a class="btn btn-ghost btn-sm" href="${full}" download>⬇ ${g.mb?fmt(g.mb,1)+' MB':'Descargar'}</a></div></div></article>`;
+}
+function renderGal(){ gal.innerHTML=GALERIA.map(galCard).join(''); reveal(gal); }
+gal.addEventListener('click',e=>{const t=e.target.closest('[data-lb]'); if(!t)return; const g=GALERIA[+t.dataset.lb]; const full='Mapas_Rutas/'+encodeURIComponent(g.f);
+  $('#lbTitle').textContent=g.t; $('#lbImg').src=g.thumb?'Mapas_Rutas/'+g.thumb:full; $('#lbImg').alt=g.t; $('#lbDl').href=full; $('#lbDl').textContent='⬇ Descargar alta resolución'+(g.mb?' ('+fmt(g.mb,1)+' MB)':''); lb.showModal();});
+renderGal();
+(async function(){ // detecta imágenes nuevas subidas a Mapas_Rutas/ (silencioso si falla o hay límite de API)
+  try{ const r=await fetch('https://api.github.com/repos/andurayb10/Mapa_UNAH/contents/Mapas_Rutas'); if(!r.ok)return; const files=await r.json();
+    const known=new Set(GALERIA.map(g=>g.f)); const extra=files.filter(f=>/\.(png|jpe?g)$/i.test(f.name)&&!known.has(f.name));
+    if(extra.length){ extra.forEach(f=>GALERIA.push({f:f.name,t:cleanName(f.name),mb:f.size?f.size/1048576:0,d:''})); renderGal(); }
+  }catch{}
+})();
 
-    function interpolateLine(coords, t) {
-      if (!coords || coords.length < 2) return UNAH_CENTER;
-      const totalSegs = coords.length - 1;
-      const scaled = t * totalSegs;
-      const idx = Math.min(Math.floor(scaled), totalSegs - 1);
-      const frac = scaled - idx;
-      const [x1, y1] = coords[idx];
-      const [x2, y2] = coords[idx + 1];
-      return [x1 + (x2 - x1) * frac, y1 + (y2 - y1) * frac];
-    }
+/* Cierre de diálogos (botón ✕ y clic fuera) */
+$$('dialog').forEach(d=>{ d.addEventListener('click',e=>{ if(e.target===d||e.target.closest('[data-close]')){ d.close(); if(d===dlg) cleanHash(); } }); });
 
-    function toggleLayer(layerId, visible) {
-      if (map3d.getLayer(layerId)) {
-        map3d.setLayoutProperty(layerId, 'visibility', visible ? 'visible' : 'none');
-      }
-    }
+/* =====================================================================
+   COMPARTIR + ENLACE PROFUNDO (#ruta-NN)
+   ===================================================================== */
+$('#waShare').href='https://wa.me/?text='+encodeURIComponent('Rutas del transporte universitario gratuito UNAH: encontrá tu ruta y tu parada 👉 '+pageUrl());
+function syncHash(){ const m=location.hash.match(/^#ruta-(\d{2})$/); if(m&&RBY[m[1]]&&!(dlg.open&&curRoute===m[1])) openRoute(m[1]); }
+window.addEventListener('hashchange',syncHash);
+setTimeout(syncHash,350);
+})();
 
-    function updateLegend() {
-      const box = document.getElementById('map3dLegend');
-      if (!box) return;
-      const parts = [];
-
-      if (document.getElementById('chkServidas')?.checked) {
-        parts.push(`
-          <div style="margin-bottom:8px;">
-            <strong style="display:block;color:#0f2c59;margin-bottom:3px;">N.º de Rutas por Colonia</strong>
-            <div style="display:flex;align-items:center;gap:6px;margin:2px 0;"><span style="width:13px;height:10px;background:#fef08a;border:1px solid #cbd5e1;display:inline-block;border-radius:2px;"></span> 1 ruta</div>
-            <div style="display:flex;align-items:center;gap:6px;margin:2px 0;"><span style="width:13px;height:10px;background:#facc15;border:1px solid #cbd5e1;display:inline-block;border-radius:2px;"></span> 2 – 3 rutas</div>
-            <div style="display:flex;align-items:center;gap:6px;margin:2px 0;"><span style="width:13px;height:10px;background:#f97316;border:1px solid #cbd5e1;display:inline-block;border-radius:2px;"></span> 4 – 5 rutas</div>
-            <div style="display:flex;align-items:center;gap:6px;margin:2px 0;"><span style="width:13px;height:10px;background:#dc2626;border:1px solid #cbd5e1;display:inline-block;border-radius:2px;"></span> 6 o más rutas</div>
-          </div>
-        `);
-      }
-
-      if (document.getElementById('chkIsocronas')?.checked) {
-        parts.push(`
-          <div style="margin-bottom:8px;">
-            <strong style="display:block;color:#0f2c59;margin-bottom:3px;">Isócronas (Caminata)</strong>
-            <div style="display:flex;align-items:center;gap:6px;margin:2px 0;"><span style="width:13px;height:10px;background:#22c55e;opacity:0.75;display:inline-block;border-radius:2px;"></span> 15 min a pie</div>
-            <div style="display:flex;align-items:center;gap:6px;margin:2px 0;"><span style="width:13px;height:10px;background:#eab308;opacity:0.75;display:inline-block;border-radius:2px;"></span> 30 min a pie</div>
-            <div style="display:flex;align-items:center;gap:6px;margin:2px 0;"><span style="width:13px;height:10px;background:#ef4444;opacity:0.75;display:inline-block;border-radius:2px;"></span> 60 min a pie</div>
-          </div>
-        `);
-      }
-
-      if (document.getElementById('chkParadas')?.checked) {
-        parts.push(`
-          <div style="display:flex;align-items:center;gap:6px;margin:2px 0;">
-            <span style="width:10px;height:10px;background:#fff;border:2px solid #0f2c59;border-radius:50%;display:inline-block;"></span> Parada tentativa
-          </div>
-        `);
-      }
-
-      if (document.getElementById('chkRutas')?.checked) {
-        parts.push(`
-          <div style="display:flex;align-items:center;gap:6px;margin:4px 0 0;">
-            <span style="width:14px;height:3px;background:#1d4ed8;display:inline-block;border-radius:2px;"></span> Corredor de ruta (15)
-          </div>
-        `);
-      }
-
-      box.innerHTML = parts.length > 0
-        ? parts.join('') + `<div style="margin-top:6px;font-size:0.7rem;color:#475569;border-top:1px solid #e2e8f0;padding-top:4px;">💡 Haz clic en una zona o parada para ver el detalle.</div>`
-        : 'Enciende una capa para ver su información.';
-    }
-
-    async function tryFetchJSON(url) {
-      try {
-        const res = await fetch(url);
-        return res.ok ? await res.json() : null;
-      } catch {
-        return null;
-      }
-    }
-
-    function pickBestKey(props, preferred, excludeRegex) {
-      const keys = Object.keys(props || {});
-      for (const name of preferred) {
-        const found = keys.find(k => k.toLowerCase() === name.toLowerCase());
-        if (found) return found;
-      }
-      return keys.find(k => typeof props[k] === 'number' && !excludeRegex.test(k)) || null;
-    }
-
-    map3d.on('load', async () => {
-      const statusEl = document.getElementById('map3dStatus');
-      const loaded = [];
-
-      const unahEl = document.createElement('div');
-      unahEl.style.cssText = 'background:#eab308;color:#071630;font-weight:900;font-size:11px;padding:4px 8px;border-radius:6px;border:2px solid #071630;box-shadow:0 4px 12px rgba(0,0,0,0.3);';
-      unahEl.textContent = 'UNAH · CU';
-      new maplibregl.Marker({ element: unahEl }).setLngLat(UNAH_CENTER).addTo(map3d);
-
-   // 1. N.º de Rutas Servidas (separa p.Ruta por comas y cuenta las rutas reales)
-      const servidasData = await tryFetchJSON(FILES.rutasServidas);
-      if (servidasData && servidasData.features?.length) {
-        loaded.push('Rutas servidas');
-
-        servidasData.features.forEach(f => {
-          const p = f.properties || {};
-          const col = p.nom_barr || 'Colonia / Barrio';
-
-          // Separa "07, 08, 01, 10, 03, 13, 12" en un arreglo individual y quita duplicados
-          const rutasUnicas = new Set(
-            String(p.Ruta ?? '')
-              .split(',')
-              .map(r => r.trim())
-              .filter(r => r !== '')
-          );
-
-          const listaRutas = Array.from(rutasUnicas).sort((a, b) => Number(a) - Number(b));
-          const n = listaRutas.length;
-
-          p._colonia = col;
-          p._n_rutas = n;
-          p._rutas_txt = listaRutas.length ? `Rutas: ${listaRutas.join(', ')}` : 'N/D';
-
-          if (n >= 6) {
-            p._color = '#dc2626';  // 6 o más rutas (rojo)
-            p._height = 480;
-          } else if (n >= 4) {
-            p._color = '#f97316';  // 4 – 5 rutas (naranja)
-            p._height = 300;
-          } else if (n >= 2) {
-            p._color = '#facc15';  // 2 – 3 rutas (amarillo)
-            p._height = 170;
-          } else {
-            p._color = '#fef08a';  // 0 – 1 ruta (amarillo claro)
-            p._height = 80;
-          }
-        });
-
-        map3d.addSource('rutas-servidas-src', { type: 'geojson', data: servidasData });
-        map3d.addLayer({
-          id: 'rutas-servidas-3d',
-          type: 'fill-extrusion',
-          source: 'rutas-servidas-src',
-          layout: { visibility: 'visible' },
-          paint: {
-            'fill-extrusion-color': ['get', '_color'],
-            'fill-extrusion-height': ['get', '_height'],
-            'fill-extrusion-opacity': 0.88
-          }
-        });
-
-        map3d.on('click', 'rutas-servidas-3d', (e) => {
-          const stopsHere = map3d.queryRenderedFeatures(e.point, { layers: ['paradas-layer'] });
-          if (stopsHere.length > 0) return;
-
-          const p = e.features[0].properties || {};
-          new maplibregl.Popup()
-            .setLngLat(e.lngLat)
-            .setHTML(
-              `<strong>${p._colonia}</strong><br>` +
-              `Rutas que la cubren: <b>${p._n_rutas}</b><br>` +
-              `<small>${p._rutas_txt}</small>`
-            )
-            .addTo(map3d);
-        });
-        map3d.on('mouseenter', 'rutas-servidas-3d', () => map3d.getCanvas().style.cursor = 'pointer');
-        map3d.on('mouseleave', 'rutas-servidas-3d', () => map3d.getCanvas().style.cursor = '');
-      }
-
-      // 2. Isócronas (15, 30, 60 min)
-      const isoData = await tryFetchJSON(FILES.isocronas);
-      if (isoData && isoData.features?.length) {
-        loaded.push('Isócronas');
-        const isoSample = isoData.features[0].properties || {};
-        const timeKey = Object.keys(isoSample).find(k =>
-          /isomax|tiempo|min|time|value|aa_mins|rango|intervalo/i.test(k)
-        );
-
-        // Normaliza el tiempo a número (15, 30 o 60) y ordena de mayor a menor
-        isoData.features.forEach(f => {
-          const raw = timeKey ? String(f.properties?.[timeKey] ?? '') : '';
-          const num = parseInt(raw.match(/\d+/)?.[0] || '30', 10);
-          f.properties._mins = num;
-        });
-        isoData.features.sort((a, b) => b.properties._mins - a.properties._mins);
-
-        map3d.addSource('isocronas-src', { type: 'geojson', data: isoData });
-        map3d.addLayer({
-          id: 'isocronas-fill',
-          type: 'fill',
-          source: 'isocronas-src',
-          layout: { visibility: 'none' },
-          paint: {
-            'fill-color': [
-              'case',
-              ['<=', ['get', '_mins'], 15], '#22c55e', // 15 min (verde)
-              ['<=', ['get', '_mins'], 30], '#eab308', // 30 min (amarillo)
-              '#ef4444'                                // 60 min (rojo)
-            ],
-            'fill-opacity': 0.38
-          }
-        });
-        map3d.addLayer({
-          id: 'isocronas-line',
-          type: 'line',
-          source: 'isocronas-src',
-          layout: { visibility: 'none' },
-          paint: {
-            'line-color': [
-              'case',
-              ['<=', ['get', '_mins'], 15], '#15803d',
-              ['<=', ['get', '_mins'], 30], '#a16207',
-              '#b91c1c'
-            ],
-            'line-width': 1.5
-          }
-        });
-
-        map3d.on('click', 'isocronas-fill', (e) => {
-          const mins = e.features[0].properties?._mins ?? 'N/D';
-          new maplibregl.Popup()
-            .setLngLat(e.lngLat)
-            .setHTML(`<strong>Isócrona Peatonal</strong><br>Tiempo estimado a pie: <b>${mins} min</b>`)
-            .addTo(map3d);
-        });
-      }
-
-      // 3. Rutas + Buses animados
-      const rutasData = await tryFetchJSON(FILES.rutas);
-      if (rutasData && rutasData.features) {
-        loaded.push(`${rutasData.features.length} rutas`);
-        const palette = ['#eab308', '#22c55e', '#f97316', '#ec4899', '#38bdf8', '#a855f7', '#14b8a6', '#ef4444'];
-        rutasData.features.forEach((f, idx) => {
-          f.properties = f.properties || {};
-          if (!f.properties.color) f.properties.color = palette[idx % palette.length];
-          const geom = f.geometry;
-          const lineCoords = geom?.type === 'LineString'
-            ? geom.coordinates
-            : geom?.type === 'MultiLineString' ? geom.coordinates[0] : null;
-          if (lineCoords && lineCoords.length > 1) {
-            busTracks.push({ coords: lineCoords, color: f.properties.color, speed: 0.0014 + (idx % 4) * 0.0003 });
-            busProgress.push((idx * 0.13) % 1);
-          }
-        });
-
-        map3d.addSource('rutas-src', { type: 'geojson', data: rutasData });
-        map3d.addLayer({ id: 'rutas-glow', type: 'line', source: 'rutas-src', paint: { 'line-color': ['get', 'color'], 'line-width': 6, 'line-opacity': 0.28 } });
-        map3d.addLayer({ id: 'rutas-line', type: 'line', source: 'rutas-src', paint: { 'line-color': ['get', 'color'], 'line-width': 2.8 } });
-      }
-
-    // 4. Paradas Tentativas
-      const paradasData = await tryFetchJSON(FILES.paradas);
-      if (paradasData) {
-        loaded.push('Paradas');
-        map3d.addSource('paradas-src', { type: 'geojson', data: paradasData });
-        map3d.addLayer({
-          id: 'paradas-layer',
-          type: 'circle',
-          source: 'paradas-src',
-          paint: { 'circle-radius': 5, 'circle-color': '#ffffff', 'circle-stroke-width': 2.2, 'circle-stroke-color': '#0f2c59' }
-        });
-
-       map3d.on('click', 'paradas-layer', (e) => {
-          const p = e.features[0].properties || {};
-          const keys = Object.keys(p);
-          const stopNameKey = keys.find(k => /parada|nombre|name|sitio|lugar|desc/i.test(k));
-          const routeKey = keys.find(k => /ruta|linea|corredor|route/i.test(k));
-
-          const nombre = stopNameKey && p[stopNameKey] ? p[stopNameKey] : 'Sin nombre';
-          const ruta = routeKey && p[routeKey] ? p[routeKey] : 'N/D';
-
-          new maplibregl.Popup()
-            .setLngLat(e.lngLat)
-            .setHTML(`<strong>${nombre}</strong><br>Ruta: <b>${ruta}</b>`)
-            .addTo(map3d);
-        });
-        map3d.on('mouseenter', 'paradas-layer', () => map3d.getCanvas().style.cursor = 'pointer');
-        map3d.on('mouseleave', 'paradas-layer', () => map3d.getCanvas().style.cursor = '');
-      }
-
-      if (busTracks.length > 0) {
-        const getBusGeoJSON = () => ({
-          type: 'FeatureCollection',
-          features: busTracks.map((t, i) => ({
-            type: 'Feature',
-            properties: { color: t.color },
-            geometry: { type: 'Point', coordinates: interpolateLine(t.coords, busProgress[i] % 1) }
-          }))
-        });
-
-        map3d.addSource('buses-animados', { type: 'geojson', data: getBusGeoJSON() });
-        map3d.addLayer({ id: 'buses-halo', type: 'circle', source: 'buses-animados', paint: { 'circle-radius': 10, 'circle-color': ['get', 'color'], 'circle-opacity': 0.35 } });
-        map3d.addLayer({ id: 'buses-dot', type: 'circle', source: 'buses-animados', paint: { 'circle-radius': 5.5, 'circle-color': '#ffffff', 'circle-stroke-width': 2.5, 'circle-stroke-color': ['get', 'color'] } });
-
-        function animateBuses() {
-          if (busesRunning) {
-            busTracks.forEach((t, i) => { busProgress[i] = (busProgress[i] + t.speed) % 1; });
-            map3d.getSource('buses-animados').setData(getBusGeoJSON());
-          }
-          requestAnimationFrame(animateBuses);
-        }
-        animateBuses();
-      }
-
-      updateLegend();
-      statusEl.textContent = loaded.length > 0 ? `Capas activas: ${loaded.join(' · ')}` : 'Sin capas cargadas';
-    });
-
-    function togglePitch3D() {
-      is3D = !is3D;
-      const btn = document.getElementById('btnToggle3D');
-      btn.classList.toggle('active', is3D);
-      btn.textContent = is3D ? '🧊 Vista 3D' : '🗺️ Vista 2D';
-      map3d.easeTo({ pitch: is3D ? 58 : 0, bearing: is3D ? -18 : 0, duration: 900 });
-    }
-
-    function toggleBusAnim() {
-      busesRunning = !busesRunning;
-      const btn = document.getElementById('btnToggleBuses');
-      btn.classList.toggle('active', busesRunning);
-      btn.textContent = busesRunning ? '⏸ Pausar Buses' : '▶ Reanudar Buses';
-    }
-
-    function toggleOrbit() {
-      orbitActive = !orbitActive;
-      const btn = document.getElementById('btnOrbit');
-      btn.classList.toggle('active', orbitActive);
-      if (orbitActive) {
-        const rotate = () => {
-          if (!orbitActive) return;
-          map3d.setBearing((map3d.getBearing() + 0.15) % 360);
-          orbitFrame = requestAnimationFrame(rotate);
-        };
-        rotate();
-      } else if (orbitFrame) {
-        cancelAnimationFrame(orbitFrame);
-      }
-    }
-
-    function resetCamera3D() {
-      orbitActive = false;
-      document.getElementById('btnOrbit').classList.remove('active');
-      map3d.flyTo({ center: [-87.1920, 14.0820], zoom: 12.4, pitch: 58, bearing: -18, duration: 1200 });
-    }
-    // ==============================
-    // GALERÍA AUTOMÁTICA: Mapas_Rutas/
-    // ==============================
-    async function cargarGaleriaMapas() {
-      const container = document.getElementById('galeriaMapas');
-      if (!container) return;
-
-      try {
-        const res = await fetch('https://api.github.com/repos/andurayb10/Mapa_UNAH/contents/Mapas_Rutas');
-        if (!res.ok) throw new Error('No se pudo leer la carpeta Mapas_Rutas');
-        const files = await res.json();
-
-        const imgs = files.filter(f => /\.(png|jpe?g)$/i.test(f.name));
-        if (imgs.length === 0) {
-          container.innerHTML = '<p style="color:var(--text-muted);">No se encontraron imágenes PNG o JPG en <code>Mapas_Rutas/</code>.</p>';
-          return;
-        }
-
-        container.innerHTML = imgs.map(f => {
-          const cleanName = f.name
-            .replace(/\.(png|jpe?g)$/i, '')
-            .replace(/[_-]+/g, ' ')
-            .trim();
-          const relPath = `Mapas_Rutas/${encodeURIComponent(f.name)}`;
-          return `
-            <div class="map-gallery-card">
-              <img class="map-thumb" src="${relPath}" alt="${cleanName}" loading="lazy" onclick="openLightbox('${relPath}', '${cleanName.replace(/'/g, "\\'")}')">
-              <div class="map-card-body">
-                <span class="map-card-title">${cleanName}</span>
-                <div class="map-card-actions">
-                  <button class="map-mini-btn" onclick="openLightbox('${relPath}', '${cleanName.replace(/'/g, "\\'")}')">Ver</button>
-                  <a class="map-mini-btn gold" href="${relPath}" download>⬇</a>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      } catch (err) {
-        container.innerHTML = '<p style="color:var(--text-muted);">No se pudo cargar la galería automáticamente. Revisa que la carpeta <code>Mapas_Rutas</code> exista en la rama principal.</p>';
-      }
-    }
-
-    function openLightbox(src, title) {
-      document.getElementById('lightboxImg').src = src;
-      document.getElementById('lightboxTitle').textContent = title;
-      document.getElementById('lightboxDownload').href = src;
-      document.getElementById('mapLightbox').classList.add('open');
-    }
-
-    function closeLightbox() {
-      document.getElementById('mapLightbox').classList.remove('open');
-    }
-
-    cargarGaleriaMapas();
-  </script>
+</script>
 </body>
 </html>
