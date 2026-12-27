@@ -32,37 +32,50 @@ function start(){
   }catch(e){ fail('Tu dispositivo no puede mostrar el mapa interactivo. Usá la lista de rutas.'); return; }
   map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');
   map.on('style.load',()=>{ clearTimeout(styleTimer); build(); });
-  map.on('error',e=>{ if(S.base==='calles'&&!S.ready&&e&&e.error) armFallback(0); });
+  // Solo activar fallback si realmente falla la carga del estilo por red y no por una advertencia de expresión
+  map.on('error',e=>{
+    const msg = String(e && e.error && e.error.message || '');
+    if(msg.includes('Expected value to be of type number')) return;
+    if(S.base==='calles'&&!S.ready&&e&&e.error) armFallback(2000);
+  });
   if(S.base==='calles') armFallback(9000);
   bindMap();
 }
 function fail(msg){ $('#mLoad').classList.remove('hide'); $('#mLoad').innerHTML='<div style="max-width:280px">'+esc(msg)+'</div>'; }
-function armFallback(ms){ clearTimeout(styleTimer); styleTimer=setTimeout(()=>{ if(S.base==='calles'&&!S.ready){ toast('Sin conexión: usando el mapa esquemático'); setBase('esq',true); } },ms); }
+function armFallback(ms){
+  clearTimeout(styleTimer);
+  styleTimer=setTimeout(()=>{
+    if(S.base==='calles'&&!S.ready){
+      toast('Sin conexión: usando el mapa esquemático');
+      setBase('esq',true);
+    }
+  },ms);
+}
 
 /* ---------- capas ---------- */
 async function build(){
   let d; try{ d=await loadAll(); }catch(e){ fail('No se pudieron cargar los datos del mapa. Abrí la app una vez con internet.'); return; }
   const font=FONT();
   if(S.base==='esq'){
-    map.addSource('base',{type:'geojson',data:d.base});
-    map.addLayer({id:'base-fill',type:'fill',source:'base',paint:{'fill-color':'#fafbfd','fill-opacity':.95}});
-    map.addLayer({id:'base-line',type:'line',source:'base',paint:{'line-color':'#c3cedd','line-width':['interpolate',['linear'],['zoom'],10,.4,15,1]}});
+    if(!map.getSource('base')) map.addSource('base',{type:'geojson',data:d.base});
+    if(!map.getLayer('base-fill')) map.addLayer({id:'base-fill',type:'fill',source:'base',paint:{'fill-color':'#fafbfd','fill-opacity':.95}});
+    if(!map.getLayer('base-line')) map.addLayer({id:'base-line',type:'line',source:'base',paint:{'line-color':'#c3cedd','line-width':['interpolate',['linear'],['zoom'],10,.4,15,1]}});
   }
-  map.addSource('iso',{type:'geojson',data:d.iso});
-  map.addLayer({id:'iso-fill',type:'fill',source:'iso',layout:{visibility:'none'},paint:{'fill-color':['match',['get','m'],15,'#22c55e',30,'#eab308','#ef4444'],'fill-opacity':.33}});
-  map.addLayer({id:'iso-line',type:'line',source:'iso',layout:{visibility:'none'},paint:{'line-color':['match',['get','m'],15,'#15803d',30,'#a16207','#b91c1c'],'line-width':1.5}});
-  map.addSource('serv',{type:'geojson',data:d.serv});
-  map.addLayer({id:'serv',type:'fill-extrusion',source:'serv',paint:{'fill-extrusion-color':['step',['get','k'],'#fef08a',2,'#facc15',4,'#f97316',6,'#dc2626'],'fill-extrusion-height':['step',['get','k'],70,2,160,4,280,6,420],'fill-extrusion-opacity':.86}});
-  if(S.base==='esq') map.addLayer({id:'base-lbl',type:'symbol',source:'base',minzoom:13.2,layout:{'text-field':['get','n'],'text-font':font,'text-size':10,'text-max-width':7},paint:{'text-color':'#51627a','text-halo-color':'#fff','text-halo-width':1.4}});
-  map.addSource('rut',{type:'geojson',data:d.rut});
-  map.addLayer({id:'rut-glow',type:'line',source:'rut',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':colorMatch(),'line-width':7,'line-opacity':.25}});
-  map.addLayer({id:'rut-line',type:'line',source:'rut',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':colorMatch(),'line-width':2.8}});
-  map.addSource('par',{type:'geojson',data:d.par});
-  map.addLayer({id:'par-dot',type:'circle',source:'par',paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,4.5,15,8],'circle-color':'#fff','circle-stroke-width':3.2,'circle-stroke-color':colorMatch()}});
-  map.addLayer({id:'par-lbl',type:'symbol',source:'par',minzoom:13.4,layout:{'text-field':['get','n'],'text-font':font,'text-size':11.5,'text-offset':[0,1.2],'text-anchor':'top','text-max-width':9},paint:{'text-color':'#0f2c59','text-halo-color':'#fff','text-halo-width':1.8}});
-  map.addSource('bus',{type:'geojson',data:busGeo()});
-  map.addLayer({id:'bus-halo',type:'circle',source:'bus',paint:{'circle-radius':11,'circle-color':['get','c'],'circle-opacity':.3}});
-  map.addLayer({id:'bus-dot',type:'circle',source:'bus',paint:{'circle-radius':5.5,'circle-color':'#fff','circle-stroke-width':2.6,'circle-stroke-color':['get','c']}});
+  if(!map.getSource('iso')) map.addSource('iso',{type:'geojson',data:d.iso});
+  if(!map.getLayer('iso-fill')) map.addLayer({id:'iso-fill',type:'fill',source:'iso',layout:{visibility:'none'},paint:{'fill-color':['match',['get','m'],15,'#22c55e',30,'#eab308','#ef4444'],'fill-opacity':.33}});
+  if(!map.getLayer('iso-line')) map.addLayer({id:'iso-line',type:'line',source:'iso',layout:{visibility:'none'},paint:{'line-color':['match',['get','m'],15,'#15803d',30,'#a16207','#b91c1c'],'line-width':1.5}});
+  if(!map.getSource('serv')) map.addSource('serv',{type:'geojson',data:d.serv});
+  if(!map.getLayer('serv')) map.addLayer({id:'serv',type:'fill-extrusion',source:'serv',paint:{'fill-extrusion-color':['step',['coalesce',['get','k'],0],'#fef08a',2,'#facc15',4,'#f97316',6,'#dc2626'],'fill-extrusion-height':['step',['coalesce',['get','k'],0],70,2,160,4,280,6,420],'fill-extrusion-opacity':.86}});
+  if(S.base==='esq'&&!map.getLayer('base-lbl')) map.addLayer({id:'base-lbl',type:'symbol',source:'base',minzoom:13.2,layout:{'text-field':['get','n'],'text-font':font,'text-size':10,'text-max-width':7},paint:{'text-color':'#51627a','text-halo-color':'#fff','text-halo-width':1.4}});
+  if(!map.getSource('rut')) map.addSource('rut',{type:'geojson',data:d.rut});
+  if(!map.getLayer('rut-glow')) map.addLayer({id:'rut-glow',type:'line',source:'rut',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':colorMatch(),'line-width':7,'line-opacity':.25}});
+  if(!map.getLayer('rut-line')) map.addLayer({id:'rut-line',type:'line',source:'rut',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':colorMatch(),'line-width':2.8}});
+  if(!map.getSource('par')) map.addSource('par',{type:'geojson',data:d.par});
+  if(!map.getLayer('par-dot')) map.addLayer({id:'par-dot',type:'circle',source:'par',paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,4.5,15,8],'circle-color':'#fff','circle-stroke-width':3.2,'circle-stroke-color':colorMatch()}});
+  if(!map.getLayer('par-lbl')) map.addLayer({id:'par-lbl',type:'symbol',source:'par',minzoom:13.4,layout:{'text-field':['get','n'],'text-font':font,'text-size':11.5,'text-offset':[0,1.2],'text-anchor':'top','text-max-width':9},paint:{'text-color':'#0f2c59','text-halo-color':'#fff','text-halo-width':1.8}});
+  if(!map.getSource('bus')) map.addSource('bus',{type:'geojson',data:busGeo()});
+  if(!map.getLayer('bus-halo')) map.addLayer({id:'bus-halo',type:'circle',source:'bus',paint:{'circle-radius':11,'circle-color':['get','c'],'circle-opacity':.3}});
+  if(!map.getLayer('bus-dot')) map.addLayer({id:'bus-dot',type:'circle',source:'bus',paint:{'circle-radius':5.5,'circle-color':'#fff','circle-stroke-width':2.6,'circle-stroke-color':['get','c']}});
   if(!S.ready){ const el=document.createElement('div'); el.style.cssText='background:#eab308;color:#071630;font-weight:900;font-size:11px;padding:4px 8px;border-radius:7px;border:2px solid #071630;box-shadow:0 4px 12px rgba(0,0,0,.3)'; el.textContent='UNAH · CU'; new maplibregl.Marker({element:el}).setLngLat(UNAH).addTo(map); }
   S.ready=true; $('#mLoad').classList.add('hide');
   applyLayers(); applySel(!S.firstDone&&!!S.sel); S.firstDone=true; legend();
@@ -91,8 +104,8 @@ function applySel(fit){
   if(sel) renderSheetRoute(sel); else if(fix) renderSheetLoc(fix); else hideSheet();
   if(!S.ready) return;
   const nd=sel?`,${sel.r},`:null;
-  map.setPaintProperty('serv','fill-extrusion-color',sel?['case',['in',nd,['get','rs']],sel.c,'#d5dde8']:['step',['get','k'],'#fef08a',2,'#facc15',4,'#f97316',6,'#dc2626']);
-  map.setPaintProperty('serv','fill-extrusion-height',sel?['case',['in',nd,['get','rs']],['step',['get','k'],70,2,160,4,280,6,420],8]:['step',['get','k'],70,2,160,4,280,6,420]);
+  map.setPaintProperty('serv','fill-extrusion-color',sel?['case',['in',nd,['get','rs']],sel.c,'#d5dde8']:['step',['coalesce',['get','k'],0],'#fef08a',2,'#facc15',4,'#f97316',6,'#dc2626']);
+  map.setPaintProperty('serv','fill-extrusion-height',sel?['case',['in',nd,['get','rs']],['step',['coalesce',['get','k'],0],70,2,160,4,280,6,420],8]:['step',['coalesce',['get','k'],0],70,2,160,4,280,6,420]);
   map.setPaintProperty('rut-line','line-opacity',sel?['case',['==',['get','r'],sel.r],1,.1]:1);
   map.setPaintProperty('rut-glow','line-opacity',sel?['case',['==',['get','r'],sel.r],.35,.06]:.25);
   map.setPaintProperty('rut-line','line-width',sel?['case',['==',['get','r'],sel.r],5,2]:2.8);
@@ -161,56 +174,44 @@ function bindMap(){
 $('#fLay').addEventListener('click',e=>{ const p=$('#layPanel'); p.hidden=!p.hidden; e.currentTarget.setAttribute('aria-pressed',String(!p.hidden)); });
 ['cServ','cRut','cPar','cIso','cBus'].forEach(id=>$('#'+id).addEventListener('change',()=>{ if(id==='cIso') $('#isoSeg').hidden=!$('#cIso').checked; if(id==='cBus') S.buses=$('#cBus').checked; applyLayers(); }));
 $('#isoSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S.iso=+b.dataset.m; $$('#isoSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); applyLayers(); });
- function setBase(m, silent) {
-  if (m === base && !silent) return;
-  if (!navigator.onLine) {
-    toast("El fondo de calles necesita internet", "warn");
+
+function setBase(m, silent) {
+  if (m === S.base && !silent) return;
+  if (m === 'calles' && !navigator.onLine) {
+    toast('El fondo de calles necesita internet');
     return;
   }
-  base = m;
-  store.set("base", m);
-  $$("[data-base]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.base === m)));
-
+  S.base = m;
+  store.set('base', m);
+  $$('#baseSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.b === m)));
   if (!map) return;
 
-  const loadEl = $("#load");
+  const loadEl = $('#mLoad');
   if (loadEl) {
-    loadEl.classList.remove("hide");
+    loadEl.classList.remove('hide');
     loadEl.innerHTML = '<div class="spin"></div>Cambiando fondo...';
   }
 
-  let done = false;
-  const finish = () => {
-    if (done) return;
-    done = true;
-    if (loadEl) loadEl.classList.add("hide");
-    try {
-      if (typeof addLayers === "function") addLayers();
-    } catch (err) {
-      console.warn("Error al restaurar capas:", err);
-    }
-  };
-
-  const timer = setTimeout(finish, 4000);
-
-  map.once("style.load", () => {
-    clearTimeout(timer);
-    finish();
-  });
+  S.ready = false;
+  clearTimeout(styleTimer);
+  if (m === 'calles') armFallback(9000);
 
   try {
-    map.setStyle(styleInit(m));
+    map.setStyle(styleFor(m));
   } catch (err) {
-    clearTimeout(timer);
-    console.warn("Error al cambiar estilo:", err);
-    finish();
+    console.warn('Error al cambiar estilo:', err);
+    if (loadEl) loadEl.classList.add('hide');
   }
 }
-}
+
+$('#baseSeg').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b && b.dataset.b) setBase(b.dataset.b, false);
+});
 $$('#baseSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.b===S.base)));
 $('#cBus').checked=S.buses;
 $('#f3d').addEventListener('click',e=>{ S.is3D=!S.is3D; e.currentTarget.setAttribute('aria-pressed',String(S.is3D)); if(map) map.easeTo({pitch:S.is3D?55:0,bearing:S.is3D?-14:0,duration:900}); });
-$('#fReset').addEventListener('click',()=>{ if(!map) return; const sel=S.sel&&bbox[S.sel]; if(sel) map.fitBounds(bbox[S.sel],{padding:60,maxZoom:14.5,duration:900}); else map.flyTo({...HOME,pitch:S.is3D?HOME.pitch:0,duration:900}); });
+$('#fReset').addEventListener('click',()=>{ if(!map) return; const sel=S.sel&&bbox[S.sel]; if(sel) map.fitBounds(bbox[sel.r],{padding:60,maxZoom:14.5,duration:900}); else map.flyTo({...HOME,pitch:S.is3D?HOME.pitch:0,duration:900}); });
 $('#fMe').addEventListener('click',async e=>{
   const b=e.currentTarget; b.classList.add('busy');
   try{ const c=await P.getPos(); fix=await P.analyze(c.longitude,c.latitude); P.lastFix=fix; if(!S.ready){ toast('El mapa aún se está preparando'); return; }
