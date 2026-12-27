@@ -161,12 +161,52 @@ function bindMap(){
 $('#fLay').addEventListener('click',e=>{ const p=$('#layPanel'); p.hidden=!p.hidden; e.currentTarget.setAttribute('aria-pressed',String(!p.hidden)); });
 ['cServ','cRut','cPar','cIso','cBus'].forEach(id=>$('#'+id).addEventListener('change',()=>{ if(id==='cIso') $('#isoSeg').hidden=!$('#cIso').checked; if(id==='cBus') S.buses=$('#cBus').checked; applyLayers(); }));
 $('#isoSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S.iso=+b.dataset.m; $$('#isoSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); applyLayers(); });
-function setBase(m,silent){
-  if(m===S.base&&!silent) return; if(m==='calles'&&!navigator.onLine){ toast('El fondo «Calles» necesita internet'); return; }
-  S.base=m; store.set('base',m); S.ready=false; $$('#baseSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.b===m)));
-  if(map){ $('#mLoad').classList.remove('hide'); $('#mLoad').innerHTML='<div><div class="spin"></div>Cambiando fondo…</div>'; map.setStyle(styleFor(m)); if(m==='calles') armFallback(9000); }
+ function setBase(m, silent) {
+  if (m === base && !silent) return;
+  if (!navigator.onLine) {
+    toast("El fondo de calles necesita internet", "warn");
+    return;
+  }
+  base = m;
+  store.set("base", m);
+  $$("[data-base]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.base === m)));
+
+  if (!map) return;
+
+  const loadEl = $("#load");
+  if (loadEl) {
+    loadEl.classList.remove("hide");
+    loadEl.innerHTML = '<div class="spin"></div>Cambiando fondo...';
+  }
+
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    if (loadEl) loadEl.classList.add("hide");
+    try {
+      if (typeof addLayers === "function") addLayers();
+    } catch (err) {
+      console.warn("Error al restaurar capas:", err);
+    }
+  };
+
+  const timer = setTimeout(finish, 4000);
+
+  map.once("style.load", () => {
+    clearTimeout(timer);
+    finish();
+  });
+
+  try {
+    map.setStyle(styleInit(m));
+  } catch (err) {
+    clearTimeout(timer);
+    console.warn("Error al cambiar estilo:", err);
+    finish();
+  }
 }
-$('#baseSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setBase(b.dataset.b); });
+}
 $$('#baseSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.b===S.base)));
 $('#cBus').checked=S.buses;
 $('#f3d').addEventListener('click',e=>{ S.is3D=!S.is3D; e.currentTarget.setAttribute('aria-pressed',String(S.is3D)); if(map) map.easeTo({pitch:S.is3D?55:0,bearing:S.is3D?-14:0,duration:900}); });
