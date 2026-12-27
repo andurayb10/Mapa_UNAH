@@ -37,17 +37,17 @@ function start(){
     if (msg.includes('Expected value to be of type number')) return;
     console.warn('MapLibre aviso:', e && e.error ? e.error : e);
   });
-  if(S.base==='calles') armFallback(9000);
+  if(S.base==='calles') armFallback(5000);
   bindMap();
 }
 function fail(msg){ $('#mLoad').classList.remove('hide'); $('#mLoad').innerHTML='<div style="max-width:280px">'+esc(msg)+'</div>'; }
 function armFallback(ms){
   clearTimeout(styleTimer);
   styleTimer = setTimeout(()=>{
-    if(S.base==='calles' && !S.ready){
-      const el = $('#mLoad');
-      if(el) el.classList.add('hide');
-      toast('El fondo de calles está tardando en cargar');
+    const el = $('#mLoad');
+    if(el) el.classList.add('hide');
+    if(!S.ready){
+      try { build(); } catch(e) { console.warn(e); }
     }
   }, ms);
 }
@@ -194,13 +194,20 @@ function setBase(m, silent) {
 
   S.ready = false;
   clearTimeout(styleTimer);
-  if (m === 'calles') armFallback(9000);
+
+  styleTimer = setTimeout(() => {
+    if (loadEl) loadEl.classList.add('hide');
+    if (!S.ready) {
+      try { build(); } catch (e) { console.warn(e); }
+    }
+  }, 5000);
 
   try {
     map.setStyle(styleFor(m));
   } catch (err) {
-    console.warn('Error al cambiar estilo:', err);
+    clearTimeout(styleTimer);
     if (loadEl) loadEl.classList.add('hide');
+    console.warn('Error al cambiar estilo:', err);
   }
 }
 
