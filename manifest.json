@@ -1,7 +1,7 @@
 {
   "name": "Transporte UNAH · Rutas Mi Bienestar",
   "short_name": "Transporte UNAH",
-  "description": "Rutas, paradas y mapa del transporte universitario gratuito de la UNAH. Funciona sin internet.",
+  "description": "Rutas, paradas y mapa del transporte universitario gratuito de la UNAH.",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",
