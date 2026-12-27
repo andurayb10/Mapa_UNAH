@@ -32,11 +32,10 @@ function start(){
   }catch(e){ fail('Tu dispositivo no puede mostrar el mapa interactivo. Usá la lista de rutas.'); return; }
   map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');
   map.on('style.load',()=>{ clearTimeout(styleTimer); build(); });
-  // Solo activar fallback si realmente falla la carga del estilo por red y no por una advertencia de expresión
-  map.on('error',e=>{
+  map.on('error', e => {
     const msg = String(e && e.error && e.error.message || '');
-    if(msg.includes('Expected value to be of type number')) return;
-    if(S.base==='calles'&&!S.ready&&e&&e.error) armFallback(2000);
+    if (msg.includes('Expected value to be of type number')) return;
+    console.warn('MapLibre aviso:', e && e.error ? e.error : e);
   });
   if(S.base==='calles') armFallback(9000);
   bindMap();
@@ -44,12 +43,13 @@ function start(){
 function fail(msg){ $('#mLoad').classList.remove('hide'); $('#mLoad').innerHTML='<div style="max-width:280px">'+esc(msg)+'</div>'; }
 function armFallback(ms){
   clearTimeout(styleTimer);
-  styleTimer=setTimeout(()=>{
-    if(S.base==='calles'&&!S.ready){
-      toast('Sin conexión: usando el mapa esquemático');
-      setBase('esq',true);
+  styleTimer = setTimeout(()=>{
+    if(S.base==='calles' && !S.ready){
+      const el = $('#mLoad');
+      if(el) el.classList.add('hide');
+      toast('El fondo de calles está tardando en cargar');
     }
-  },ms);
+  }, ms);
 }
 
 /* ---------- capas ---------- */
