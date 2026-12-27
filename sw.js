@@ -34,11 +34,17 @@ self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin === self.location.origin) {
-    if (req.mode === 'navigate') {            // la app es una sola página: siempre desde la copia guardada
+    if (req.mode === 'navigate') {               // la app es una sola página: siempre desde la copia guardada
       const scope = new URL(self.registration.scope).pathname;
-      if (url.pathname === scope || url.pathname === scope + 'index.html')
-        e.respondWith(caches.match('index.html').then(r => r || fetch(req)));
-      return;                                  // otras páginas del sitio (mapa.html) pasan directo a la red
+      if (url.pathname === scope || url.pathname === scope + 'index.html') {
+        e.respondWith(
+          caches.match('./index.html', { ignoreSearch: true })
+            .then(r => r || caches.match('./', { ignoreSearch: true }))
+            .then(r => r || fetch(req))
+        );
+        return;
+      }
+      return;                                    // otras páginas del sitio (mapa.html) pasan directo a la red
     }
     const rel = url.pathname.slice(new URL(self.registration.scope).pathname.length);
     if (rel.startsWith('assets/') || rel.startsWith('app-data/') || rel === 'manifest.json' || rel === 'sw.js')
